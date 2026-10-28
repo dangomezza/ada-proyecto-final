@@ -1,0 +1,13 @@
+[project]
+name = "ada-proyecto-final"
+version = "0.1.0"
+description = "Proyecto final de Análisis y Diseño de Algoritmos (UNAL Manizales, 2026-2): un problema, varias estrategias, comparación analítica y experimental."
+requires-python = ">=3.10"
+dependencies = ["matplotlib>=3.9"]
+
+[project.optional-dependencies]
+pruebas = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
