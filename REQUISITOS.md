@@ -47,9 +47,8 @@ proyecto pide todas las estrategias aplicables, un voraz o un aproximado puede e
 
 ## Falta preguntarle a Aponte
 
-1. **La compañera de proyecto canceló la materia. ¿Puedo hacer el proyecto solo, o debo unirme a otra pareja?
-   Si lo hago solo, ¿cambia el alcance (siguen siendo mínimo cuatro estrategias)?** ¿Cómo actualizo el registro
-   de Moodle?
+1. **Hacerlo solo: confirmado** (28-oct: hay compañeros que van solos). Queda preguntar si el alcance cambia
+   (¿siguen siendo mínimo cuatro estrategias?) y cómo se actualiza el registro de Moodle.
 2. **El problema:** llevarle una o dos propuestas. ¿Cuándo y cómo se aprueba (clase o correo)? ¿Puede ser uno de la
    Lista 4, o tiene que ser distinto de los vistos (morral, subasta)?
 3. **Entregable:** ¿hay enunciado o rúbrica en Moodle? ¿Qué se entrega (repositorio o notebook más el informe), en
