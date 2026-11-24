@@ -1,18 +1,20 @@
 """
 Pruebas de las estrategias, con la estructura del notebook de la subasta:
 
-1. Pruebas diseñadas: casos escogidos a mano (bordes, trampas, el ejemplo del
-   enunciado), corridos con TODAS las estrategias gracias a parametrize.
-2. Verificación cruzada: todas las exactas dan el mismo valor en un caso mediano.
-3. Pruebas aleatorias: instancias pequeñas al azar; la primera estrategia exacta
-   (la exhaustiva) da la referencia.
+1. Pruebas diseñadas: casos escogidos a mano (bordes, trampas, los ejemplos de
+   Aponte), corridos con TODAS las estrategias gracias a parametrize.
+2. Verificación cruzada: todas las exactas dan la misma respuesta en casos
+   medianos.
+3. Pruebas aleatorias: cientos de instancias pequeñas al azar; la fuerza bruta
+   da la referencia y cada estrategia se compara contra ella.
 
-Mientras el problema no esté elegido, todo se salta (skip) en vez de fallar.
-Las pruebas no demuestran que una implementación sea correcta, pero bajan la
-probabilidad de que tenga errores.
+Una estrategia que todavía lanza NotImplementedError se salta (skip) en vez de
+fallar. Las pruebas no demuestran que una implementación sea correcta, pero
+bajan mucho la probabilidad de que tenga errores.
 """
 
 import random
+from functools import partial
 
 import pytest
 
@@ -20,18 +22,49 @@ from proyecto import problema
 from proyecto.estrategias import ESTRATEGIAS
 from proyecto.instancias import generar_lote
 
-# Casos diseñados: (nombre, instancia, valor esperado).
-# Al elegir el problema, llenar como los 13 de la subasta: instancia vacía,
-# tamaño mínimo, nada cabe, todo cabe, un elemento que no cabe, trampa para el
-# voraz, el ejemplo del enunciado, empates…
-CASOS_PRUEBA = []
+# Casos diseñados: (nombre, instancia, respuesta correcta).
+CASOS_PRUEBA = [
+    # Los dos ejemplos del enunciado de Aponte (correo del 15-nov).
+    ("aponte-1-2-3-4", (1, 2, 3, 4), True),     # {1,4} y {2,3}
+    ("aponte-1-2-5", (1, 2, 5), False),         # el 5 solo ya pasa de 4
+    # Bordes de tamaño.
+    ("vacia", (), True),                        # dos lados vacíos, suman 0
+    ("un-numero", (7,), False),
+    ("dos-iguales", (5, 5), True),
+    ("dos-distintos", (2, 4), False),
+    # Suma total impar: la respuesta es no sin mirar nada más.
+    ("suma-impar", (1, 2, 4), False),
+    ("suma-impar-larga", (3, 1, 4, 1, 5, 9, 2, 6), False),
+    # Suma par pero sin partición: aquí sí hay que buscar.
+    ("par-todos-pares-mitad-impar", (2, 2, 2), False),   # mitad 3, todo es par
+    ("par-sin-forma", (1, 1, 4), False),                 # mitad 3: 1+1 no llega, 4 se pasa
+    ("uno-mayor-que-la-mitad", (1, 2, 10, 1), False),    # mitad 7, el 10 no cabe
+    # Repetidos (es un multiconjunto).
+    ("repetidos-cuatro-3", (3, 3, 3, 3), True),
+    ("repetidos-seis-1", (1, 1, 1, 1, 1, 1), True),
+    ("repetidos-tres-1", (1, 1, 1), False),
+    # Uno solo contra todos los demás.
+    ("uno-contra-todos", (1, 1, 1, 3), True),
+    ("grande-al-principio", (6, 1, 2, 3), True),
+    # Trampa para el voraz LPT: él arma 3+2+2 contra 3+2 y dice no; la
+    # respuesta es sí (3+3 contra 2+2+2).
+    ("trampa-lpt", (3, 3, 2, 2, 2), True),
+]
 
-# Caso mediano para la verificación cruzada: (instancia, valor esperado).
-CASO_CRUZADO = None
+# Casos medianos para la verificación cruzada: (instancia, respuesta correcta).
+CASOS_CRUZADOS = [
+    (tuple(range(1, 17)), True),          # 1..16 suma 136: p. ej. 1+16, 2+15… a cada lado
+    ((200,) + tuple(range(1, 16)), False),  # mitad 160: el 200 no cabe y el resto suma 120
+]
 
-# Pruebas aleatorias: cuántas, de qué tamaños y con qué semilla. Tamaños
-# pequeños, para que la exhaustiva y dividir y conquistar terminen rápido.
-ALEATORIAS = {"tamanos": [0, 1, 2, 3, 4, 5], "por_tamano": 5, "semilla": 2026}
+# Pruebas aleatorias: tamaños pequeños, para que la fuerza bruta termine
+# rápido, y números chicos, para que salgan tanto síes como noes.
+LOTES_ALEATORIOS = {
+    "suma-libre": dict(generador=partial(problema.generar_instancia, maximo=10, suma_par=False),
+                       tamanos=list(range(0, 11)), por_tamano=30, semilla=2026),
+    "suma-par": dict(generador=partial(problema.generar_instancia, maximo=30, suma_par=True),
+                     tamanos=list(range(0, 13)), por_tamano=30, semilla=1125),
+}
 
 
 def resolver_o_saltar(estrategia, instancia):
@@ -42,79 +75,58 @@ def resolver_o_saltar(estrategia, instancia):
         pytest.skip(str(error))
 
 
-def verificar_o_saltar(instancia, resultado, esperado):
-    try:
-        problema.verificar(instancia, resultado, esperado)
-    except NotImplementedError as error:
-        pytest.skip(str(error))
-
-
-def _parametros_casos():
-    if not CASOS_PRUEBA:
-        return [pytest.param(None, None, id="sin-casos",
-                             marks=pytest.mark.skip(reason="aún no hay casos diseñados"))]
-    return [pytest.param(instancia, esperado, id=nombre)
-            for nombre, instancia, esperado in CASOS_PRUEBA]
-
-
 @pytest.mark.parametrize("estrategia", ESTRATEGIAS, ids=lambda e: e.nombre)
-@pytest.mark.parametrize("instancia, esperado", _parametros_casos())
+@pytest.mark.parametrize("instancia, esperado",
+                         [pytest.param(i, e, id=nombre) for nombre, i, e in CASOS_PRUEBA])
 def test_casos_disenados(estrategia, instancia, esperado):
     """Cada caso diseñado con cada estrategia."""
     resultado = resolver_o_saltar(estrategia, instancia)
-    verificar_o_saltar(instancia, resultado, esperado if estrategia.exacta else None)
+    problema.verificar(instancia, resultado, esperado if estrategia.exacta else None)
 
 
-def test_verificacion_cruzada():
-    """Todas las estrategias exactas dan el mismo valor."""
-    if CASO_CRUZADO is None:
-        pytest.skip("aún no hay caso para la verificación cruzada")
-    instancia, esperado = CASO_CRUZADO
-    valores = {}
-    for estrategia in ESTRATEGIAS:
-        if not estrategia.exacta:
-            continue
+@pytest.mark.parametrize("estrategia", [e for e in ESTRATEGIAS if e.exacta],
+                         ids=lambda e: e.nombre)
+@pytest.mark.parametrize("instancia, esperado", CASOS_CRUZADOS, ids=["cruzado-si", "cruzado-no"])
+def test_verificacion_cruzada(estrategia, instancia, esperado):
+    """Todas las estrategias exactas dan la respuesta correcta en casos medianos."""
+    resultado = resolver_o_saltar(estrategia, instancia)
+    problema.verificar(instancia, resultado, esperado)
+
+
+@pytest.mark.parametrize("estrategia", ESTRATEGIAS, ids=lambda e: e.nombre)
+@pytest.mark.parametrize("lote", LOTES_ALEATORIOS.values(), ids=LOTES_ALEATORIOS.keys())
+def test_instancias_aleatorias(estrategia, lote):
+    """Cada estrategia contra la fuerza bruta, en cientos de instancias al azar."""
+    referencia = ESTRATEGIAS[0]
+    instancias = list(generar_lote(**lote))
+    respuestas = set()
+    for _, n, semilla, instancia in instancias:
+        esperado, _ = referencia.resolver(instancia)
+        respuestas.add(esperado)
         resultado = resolver_o_saltar(estrategia, instancia)
-        verificar_o_saltar(instancia, resultado, esperado)
-        valores[estrategia.nombre] = resultado[0]
-    assert len(set(valores.values())) == 1, valores
+        try:
+            problema.verificar(instancia, resultado, esperado if estrategia.exacta else None)
+        except AssertionError as error:
+            raise AssertionError(
+                f"«{estrategia.nombre}» falla con {instancia} (n={n}, semilla={semilla}): {error}"
+            ) from error
+    # Si el lote solo trajera noes, una estrategia que siempre dice no pasaría.
+    assert respuestas == {True, False}, "el lote no tiene síes y noes a la vez"
 
 
-def test_instancias_aleatorias():
-    """Todas las estrategias contra la referencia, en instancias al azar."""
-    referencia = next(e for e in ESTRATEGIAS if e.exacta)
-    try:
-        lote = list(generar_lote(problema.generar_instancia, **ALEATORIAS))
-    except NotImplementedError as error:
-        pytest.skip(str(error))
-    for _, n, semilla, instancia in lote:
-        esperado, _ = resolver_o_saltar(referencia, instancia)
-        for estrategia in ESTRATEGIAS:
-            resultado = resolver_o_saltar(estrategia, instancia)
-            try:
-                problema.verificar(instancia, resultado,
-                                   esperado if estrategia.exacta else None)
-            except AssertionError as error:
-                raise AssertionError(
-                    f"«{estrategia.nombre}» falla con n={n}, semilla={semilla}") from error
-
-
-def test_registro_sin_nombres_repetidos():
-    """Cada estrategia del registro tiene un nombre distinto (lo usan el CSV y las gráficas)."""
+def test_registro():
+    """Nombres distintos (los usan el CSV y las gráficas) y la fuerza bruta de primera."""
     nombres = [e.nombre for e in ESTRATEGIAS]
     assert len(nombres) == len(set(nombres))
-    assert any(e.exacta for e in ESTRATEGIAS), "hace falta al menos una exacta de referencia"
+    assert ESTRATEGIAS[0].nombre == "fuerza bruta" and ESTRATEGIAS[0].exacta
 
 
 def test_semilla_reproducible():
     """La misma semilla genera exactamente las mismas instancias."""
-    try:
-        a = list(generar_lote(problema.generar_instancia, [3], 5, 7))
-        b = list(generar_lote(problema.generar_instancia, [3], 5, 7))
-    except NotImplementedError as error:
-        pytest.skip(str(error))
+    a = list(generar_lote(problema.generar_instancia, [3, 8], 5, 7))
+    b = list(generar_lote(problema.generar_instancia, [3, 8], 5, 7))
     assert a == b
     assert all(problema.tamano(inst) == n for _, n, _, inst in a)
     random.seed(0)  # el módulo random global no debe influir
-    c = list(generar_lote(problema.generar_instancia, [3], 5, 7))
+    c = list(generar_lote(problema.generar_instancia, [3, 8], 5, 7))
     assert a == c

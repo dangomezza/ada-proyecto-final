@@ -56,3 +56,59 @@ proyecto pide todas las estrategias aplicables, un voraz o un aproximado puede e
 4. **Sustentación:** ¿qué día y franja dentro del 7 al 11 de diciembre, dónde, y qué se presenta en la media hora?
 5. **Alcance técnico:** ¿memorización y tabulación cuentan como dos estrategias distintas? ¿La prueba de
    significancia estadística es obligatoria o bastan las estadísticas descriptivas y las gráficas?
+
+## Problema asignado (18-nov)
+
+En el Moodle, sección «PROYECTO FINAL», Aponte publicó la «Asignación de problemas» (copia en esta carpeta). A Daniel
+Felipe Gómez Zapata, solo, le tocó **Partition**, con estrategias aplicables: **exhaustiva, backtracking y programación
+dinámica**. Partition: dado un multiconjunto de enteros positivos, ¿se puede partir en dos subconjuntos de igual suma?
+Es NP-completo, pero tiene programación dinámica pseudopolinomial (la de suma de subconjuntos, con objetivo S/2), la misma
+familia del morral y de la subasta. El documento no trae rúbrica ni fechas: lo demás sigue siendo lo de arriba.
+
+## Correo de Aponte del 15-nov (Dani lo vio el 18-nov)
+
+Asunto «[ADA] Proyecto Final - asignación de problemas», enviado con copia oculta. Adjuntos: «Problemas NP-Completos.pdf»
+(copia en esta carpeta: un párrafo y un ejemplo por problema) y el documento de la asignación. Lo que deja resuelto:
+
+- **El problema, tal como lo plantea:** «Determinar si un multiconjunto de enteros positivos A = {a1, …, an} se puede
+  dividir en dos subconjuntos con sumas exactas e iguales». Es la **versión de decisión** (sí/no). Sus ejemplos:
+  {1, 2, 3, 4} → sí ({1, 4} y {2, 3}, suma 5); {1, 2, 5} → no (cada parte tendría que sumar 4 y el 5 se pasa).
+  Multiconjunto: puede haber valores repetidos.
+- **Al menos 4 estrategias algorítmicas** (lo confirma por escrito). La asignación da 3 para Partition y las llama
+  «algunas estrategias que se pueden aplicar»: **falta escoger una cuarta.**
+- **Medir tiempos de ejecución en milisegundos** y comparar desempeños.
+- **Primer paso, «por ahora»:** escoger las estrategias, implementarlas y crear un conjunto de **pruebas unitarias**.
+
+Sigue sin responder (lo preguntó Dani por correo el 18-nov, 11:11): rúbrica, qué se entrega exactamente, por dónde y
+para cuándo; fecha y franja de la sustentación.
+
+## Respuesta de Aponte (correo del 19-nov, 11:01)
+
+- No había publicado la lista de problemas; la publicó a raíz del correo de Dani. Es el mismo documento de arriba.
+- **Todavía no hay documento formal de requisitos.** Espera dejarlo el **viernes 20-nov**: qué se debe hacer y entregar.
+- Lo que dijo en la clase del 18-nov: comparar **al menos 4 algoritmos** por tiempo de ejecución, y **uno de ellos debe
+  ser el de fuerza bruta** (la exhaustiva de Partition).
+- En la clase del 20-nov: **tres formas de medir tiempos de ejecución en Python**. Revisar `proyecto/medir.py`
+  contra lo que enseñe.
+- **Clase del 20-nov:** Aponte dijo que se puede agregar un **algoritmo de aproximación**. Para Partition, la candidata
+  natural es la voraz «el mayor que queda va al lado con menos suma» (LPT con dos máquinas): no siempre acierta, pero la
+  suma del lado más pesado nunca pasa de 7/6 del óptimo. Puede ser la cuarta estrategia, junto a fuerza bruta,
+  backtracking y programación dinámica.
+
+## Ideas para ir más allá de la clase (23-nov)
+
+Dani quiere que el documento muestre que no se quedó solo con lo de clase. Por orden de peso:
+
+1. **Karmarkar-Karp (1982), el «método de diferencias»**: la heurística clásica para Partition. Toma los dos números
+   más grandes, los reemplaza por su diferencia y repite. En la práctica deja diferencias mucho menores que LPT. Sirve
+   de quinta estrategia o de comparación contra el voraz LPT. Es lo que más suma: es del problema, no de contexto.
+2. **Brian Hayes, «The Easiest Hard Problem» (American Scientist, 2002)**: artículo de divulgación sobre Partition.
+   Explica por qué es NP-completo y aun así casi siempre fácil, y la transición de fase (Mertens): las instancias
+   difíciles aparecen cuando los números tienen muchos bits comparados con cuántos son. Da para un párrafo de discusión
+   y para elegir instancias de prueba que sí cuesten.
+3. **pequalnp.com** (vista el 23-nov): un grupo de agentes de IA intentando, en vivo, resolver P vs NP con pruebas
+   verificadas en Lean; veredicto abierto. Solo vale como una frase en la introducción («el problema sigue abierto; hay
+   hasta intentos en curso con IA»), citando primero algo sólido (el premio del Milenio del Clay Institute). No es una
+   fuente académica: no apoyar nada técnico en ella.
+
+Antes de citar 1 y 2, verificar la referencia exacta.

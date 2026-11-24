@@ -7,24 +7,29 @@ comparado de dos formas: **analítica** (complejidad de cada solución) y
 **experimental** (miles de instancias aleatorias, tiempos medidos, estadística y
 gráficas). Sustentación en la semana 16 (7 al 11 de diciembre).
 
-> **Estado (28-oct):** esqueleto genérico. El problema **todavía no está acordado**
-> con el profesor, así que no hay código del problema: todo lo que depende de él
-> lanza `NotImplementedError` y sus pruebas se saltan. Requisitos y preguntas
+**Problema: Partition, versión de decisión** (asignado por Aponte el 18-nov). ¿Se puede
+partir un multiconjunto de enteros positivos en dos subconjuntos de suma exactamente igual?
+{1, 2, 3, 4} → sí; {1, 2, 5} → no. Enunciado y convenciones en `proyecto/problema.py`.
+
+> **Estado (24-nov):** problema, verificador y fuerza bruta funcionando, con sus pruebas.
+> Programación dinámica, backtracking y voraz LPT tienen el contrato escrito y lanzan
+> `NotImplementedError`: sus pruebas se saltan hasta que existan. Requisitos y preguntas
 > pendientes en [`REQUISITOS.md`](REQUISITOS.md).
 
 ## Estructura
 
 ```
 proyecto/
-  problema.py          el problema: tamano(), generar_instancia(rng, n), verificar()
-  estrategias/         una estrategia por módulo, todas con resolver(instancia) -> (valor, solucion)
+  problema.py          Partition: tamano(), generar_instancia(rng, n), verificar()
+  estrategias/         una estrategia por módulo, todas con resolver(instancia) -> (sí/no, partición)
     __init__.py        ESTRATEGIAS: el registro que leen las pruebas y el medidor
-    exhaustiva.py  backtracking.py  dividir_conquistar.py  memorizacion.py  tabulacion.py
+    fuerza_bruta.py  programacion_dinamica.py  backtracking.py  voraz_lpt.py
   instancias.py        lotes aleatorios reproducibles (semilla maestra -> una semilla por instancia)
   medir.py             corre todo y escribe resultados/tiempos.csv (+ .json con la máquina)
   estadisticas.py      mediana, cuartiles, mín., máx., desviación por estrategia y n
   graficas.py          diagramas de cajas por n y mediana contra n (escala log)
 tests/
+  test_problema.py     el generador y el verificador (que rechace cada tipo de error)
   test_estrategias.py  pruebas diseñadas, verificación cruzada y aleatorias (como el notebook de la subasta)
   test_herramientas.py la tubería de medición, probada con un problema de juguete
 resultados/            CSV, resúmenes y gráficas del experimento
@@ -44,11 +49,9 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m proyecto.graficas resultados/tiempos.csv
 ```
 
-## Al elegir el problema
+## Para añadir una estrategia
 
-1. Enunciado y representación de la instancia en `proyecto/problema.py`; implementar sus tres funciones.
-2. Cada estrategia en su módulo. En `estrategias/__init__.py`, su complejidad
-   (`tiempo`, `espacio`) y un `n_max` para las exponenciales, que no aguantan n grandes.
-   Voraces, aproximados o probabilísticos: módulo nuevo y `exacta=False`.
-3. Llenar `CASOS_PRUEBA` y `CASO_CRUZADO` en `tests/test_estrategias.py`.
-4. Medir, resumir, graficar y escribir el informe con las conclusiones (formato por definir: ver `REQUISITOS.md`).
+1. Su módulo en `proyecto/estrategias/`, con `resolver(instancia)` que retorne `(valor, solucion)`.
+2. Una línea en `estrategias/__init__.py` con su complejidad (`tiempo`, `espacio`) y, si es
+   exponencial, un `n_max`. Si no siempre acierta (voraz, aproximada): `exacta=False`.
+3. Las pruebas la toman solas: casos diseñados, cruzados y aleatorios contra la fuerza bruta.
