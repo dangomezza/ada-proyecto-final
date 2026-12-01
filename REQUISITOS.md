@@ -112,3 +112,57 @@ Dani quiere que el documento muestre que no se quedó solo con lo de clase. Por 
    fuente académica: no apoyar nada técnico en ella.
 
 Antes de citar 1 y 2, verificar la referencia exacta.
+
+## Recomendaciones de Aponte para los notebooks (correo del 25-nov, 8:03)
+
+Venían con las notas de los parciales. Las escribió para los notebooks de la subasta, y dice que muchas aplican al
+proyecto final. Cada una va con lo que significa para Partition:
+
+1. **El enunciado claro antes de diseñar:** entradas, salida esperada, restricciones y objetivo. En la subasta, un
+   oferente podía no recibir acciones y no hacía falta venderlas todas.
+   *Partition:* la entrada es un multiconjunto de enteros positivos (puede tener repetidos y puede venir vacío); la
+   salida, sí o no y, si es sí, las dos partes. Restricción: **todo** elemento va a una de las dos partes.
+2. **Explicar cada algoritmo antes del código:** qué se decide en cada paso, cómo se arma la solución y por qué el
+   método da el resultado correcto. Según la estrategia, la poda, los casos base, la recurrencia o el orden de llenado
+   de la tabla.
+3. **El código debe ser la estrategia anunciada.** Si la sección dice tabulación, el código llena una tabla en un orden
+   que respete las dependencias; si dice memoización, guarda y reutiliza los subproblemas. Ejemplos, títulos y código
+   tienen que describir el mismo método.
+4. **Analizar el tiempo y el espacio del código que se entrega**, no del algoritmo en abstracto.
+5. **Contrato de salida uniforme y completo:** todas las funciones devuelven lo mismo y en el mismo orden. Así las
+   pruebas automáticas y la medición de tiempos corren igual sobre todas.
+   *Partition:* por ejemplo `(es_posible, parte_a, parte_b)`, con las partes vacías o `None` cuando no se puede. La
+   voraz LPT devuelve la mejor partición que encuentre, aunque no sea exacta, y la prueba lo trata aparte.
+6. **Pruebas que puedan revelar errores:** entradas vacías, casos límite y situaciones en que una interpretación
+   equivocada dé otra respuesta. Aponte cita a Dijkstra: las pruebas muestran la presencia de errores, nunca su
+   ausencia. Su ejemplo: 5 acciones y un solo oferente que puede comprar hasta 3 detecta si el algoritmo exige venderlas
+   todas.
+   *Partition, el equivalente:* {1, 1, 5}. Suma 7, impar, así que la respuesta es no. Un algoritmo que busque «dos
+   subconjuntos disjuntos con la misma suma» sin exigir usar todos responde sí ({1} y {1}). Otros: lista vacía (sí: dos
+   partes vacías), un solo número (no), todos iguales en cantidad par o impar, y una suma par que aun así no se puede
+   partir ({2, 2, 6}: suma 10, nadie llega a 5).
+
+## Marco teórico para el informe (diapositivas de la sección 6 del Moodle, vistas el 26-nov)
+
+Fuentes: «10 Problemas P, NP y NPC» y «11 Algoritmia vs complejidad computacional» (Aponte), en `03 Recursos/`.
+Lo que sirve para justificar por qué Partition es difícil:
+
+1. **Partition es de decisión.** La teoría se restringe a problemas cuya respuesta es sí o no (diap. 9 de la 10).
+   Partition ya lo es: «¿se puede dividir en dos partes de igual suma?». Las dos partes que devuelve el contrato
+   `(es_posible, parte_a, parte_b)` son el **certificado**.
+2. **Está en NP porque el verificador es polinomial.** NP = problemas cuya respuesta «sí» se comprueba en tiempo
+   polinomial con un certificado (diap. 32 y 44). El `verificador` del proyecto hace eso: revisa que las partes usen
+   todos los elementos una vez y que las sumas coincidan, en O(n). Es la prueba de que Partition está en NP.
+3. **Es NP-completo.** Aponte lo pone por nombre en la diapositiva 40 entre los que se demostraron NP-completos a
+   partir de SAT (Cook, 1971), y Karp lo incluyó en sus 21 problemas de 1972 (diap. 13 de la 11). La cadena de
+   reducciones de la diapositiva 20 de la 11 pasa por `3-SAT ≤p SUBSET SUM ≤p 0/1 KNAPSACK`; Partition es el caso de
+   SUBSET SUM con objetivo igual a la mitad de la suma.
+4. **Consecuencia para el informe.** No se conoce algoritmo polinomial; si existiera, P = NP (diap. 38). Por eso:
+   - la fuerza bruta es O(2ⁿ·n) y explota;
+   - la programación dinámica es O(n·S), **pseudopolinomial**: depende del valor de la suma S, no solo de n, así que
+     no contradice nada;
+   - la voraz LPT es rápida pero puede fallar: es un algoritmo aproximado, la técnica que la diapositiva 6 de la 11
+     recomienda «para problemas en NP-Hard».
+5. **Frase de Aponte que conviene usar** (diap. 42 de la 10): ante un problema NP-completo no hay que buscar un
+   algoritmo polinomial general, sino enfoques que alivien la intratabilidad. Ese es justamente el sentido de comparar
+   las estrategias.
