@@ -9,9 +9,11 @@ Uso (desde la carpeta del proyecto):
 Para correr el experimento completo del informe, con sus dos familias de
 instancias, está proyecto.experimento.
 
-Escribe resultados/tiempos.csv (una fila por estrategia e instancia) y, al
-lado, tiempos.json con la máquina, la versión de Python y los parámetros, para
-poder comparar dos máquinas como sugirió Aponte.
+Escribe resultados/a-medida/tiempos.csv (una fila por estrategia e instancia;
+se cambia con --salida) y, al lado, tiempos.json con la máquina, las versiones
+de Python y de las librerías y los parámetros, para poder comparar dos máquinas
+como sugirió Aponte. La carpeta por defecto no es la del experimento del
+informe, para no pisar sus datos.
 
 Decisiones de medición (contrastadas con la clase del 20-nov):
 - El instrumento es la clase Timer de Aponte (proyecto/timer.py), en su forma
@@ -39,9 +41,11 @@ import json
 import os
 import platform
 import random
+import subprocess
 import sys
 from datetime import datetime
 from functools import partial
+from importlib import metadata
 from pathlib import Path
 
 from .instancias import generar_lote
@@ -99,14 +103,62 @@ def diferencia_de(instancia, solucion):
         return None
 
 
+def _consultar(*comando):
+    """La salida de un comando del sistema, o None si no existe o falla."""
+    try:
+        return subprocess.run(comando, capture_output=True, text=True, timeout=5,
+                              check=True).stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def _nombre_procesador():
+    """El modelo del procesador («Apple M5»). platform.processor() en macOS solo dice «arm»."""
+    if sys.platform == "darwin":
+        nombre = _consultar("sysctl", "-n", "machdep.cpu.brand_string")
+        if nombre:
+            return nombre
+    if sys.platform.startswith("linux"):
+        try:
+            for linea in Path("/proc/cpuinfo").read_text().splitlines():
+                if linea.startswith("model name"):
+                    return linea.split(":", 1)[1].strip()
+        except OSError:
+            pass
+    return platform.processor() or platform.machine()
+
+
+def _memoria_gb():
+    """La memoria RAM total en GB, o None si no se puede saber."""
+    try:
+        return round(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30, 1)
+    except (ValueError, OSError, AttributeError):
+        return None
+
+
+def _versiones(paquetes=("matplotlib", "numpy", "pytest")):
+    """La versión instalada de cada librería (None si no está)."""
+    versiones = {}
+    for paquete in paquetes:
+        try:
+            versiones[paquete] = metadata.version(paquete)
+        except metadata.PackageNotFoundError:
+            versiones[paquete] = None
+    return versiones
+
+
 def datos_maquina():
-    """Lo que identifica la máquina y el intérprete en que se midió."""
+    """Lo que identifica la máquina, el intérprete y las librerías con que se midió."""
     return {
         "plataforma": platform.platform(),
-        "procesador": platform.processor() or platform.machine(),
+        "procesador": _nombre_procesador(),
+        "arquitectura": platform.machine(),
         "nucleos": os.cpu_count(),
+        "memoria_gb": _memoria_gb(),
         "python": sys.version.split()[0],
         "implementacion": platform.python_implementation(),
+        "compilador": platform.python_compiler(),
+        "librerias": _versiones(),
     }
 
 
@@ -225,7 +277,8 @@ def main(argv=None):
                         help="mayor n con que se corre esa estrategia; se puede repetir")
     parser.add_argument("--semilla", type=int, default=2026)
     parser.add_argument("--repeticiones", type=int, default=1)
-    parser.add_argument("--salida", default="resultados/tiempos.csv")
+    parser.add_argument("--salida", default="resultados/a-medida/tiempos.csv",
+                        help="ruta del CSV (por defecto resultados/a-medida/tiempos.csv)")
     args = parser.parse_args(argv)
 
     topes = {}

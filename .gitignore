@@ -18,3 +18,9 @@ htmlcov/
 .DS_Store
 .vscode/
 .idea/
+
+# Mediciones a medida (python -m proyecto.medir): no son las del informe
+resultados/a-medida/
+
+# El zip de la entrega se arma desde HEAD (no se versiona)
+*.zip

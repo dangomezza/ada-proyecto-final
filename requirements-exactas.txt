@@ -1,0 +1,21 @@
+# Versiones exactas del entorno en que se midió el experimento del informe
+# (CPython 3.14.4, macOS 27.2.1, Apple M5; el .venv no cambió desde el 24-nov-2026).
+# Instalar con: .venv/bin/pip install -r requirements-exactas.txt
+# requirements.txt trae solo las versiones mínimas. Estas versiones exactas piden
+# Python 3.12 o más reciente (numpy 2.5.5 y fonttools 4.68.0); con 3.10 o 3.11, usar
+# requirements.txt. fonttools fijo hace que los PDF de las gráficas salgan idénticos.
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.68.0
+iniconfig==2.3.1
+kiwisolver==1.5.1
+matplotlib==3.11.2
+numpy==2.5.5
+packaging==26.4
+pillow==13.0.0
+pluggy==1.7.0
+Pygments==2.21.0
+pyparsing==3.3.3
+pytest==9.2.0
+python-dateutil==4.0.0
+tzdata==2026.6

@@ -65,5 +65,17 @@
       "backtracking": 24
     },
     "familia": "dificil"
+  },
+  "maquina_completada": {
+    "nota": "Añadido el 1-dic-2026, después de la medición, porque el medidor de entonces guardaba 'procesador': 'arm' y no las versiones de las librerías. Se tomó en la misma máquina y con el mismo .venv, que no cambió desde el 24-nov-2026. Lo demás de este archivo es lo que escribió la medición.",
+    "procesador": "Apple M5",
+    "arquitectura": "arm64",
+    "memoria_gb": 16.0,
+    "compilador": "Clang 21.0.0 (clang-2100.0.123.102)",
+    "librerias": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "pytest": "9.2.0"
+    }
   }
 }
