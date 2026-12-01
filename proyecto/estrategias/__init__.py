@@ -30,7 +30,9 @@ class Estrategia:
 # bruta) es la referencia de las pruebas aleatorias.
 ESTRATEGIAS = [
     Estrategia("fuerza bruta", fuerza_bruta.resolver, tiempo="O(n·2^n)", espacio="O(n)"),
-    Estrategia("programación dinámica", programacion_dinamica.resolver),
-    Estrategia("backtracking", backtracking.resolver),
-    Estrategia("voraz LPT", voraz_lpt.resolver, exacta=False),
+    Estrategia("programación dinámica", programacion_dinamica.resolver,
+               tiempo="O(n·S)", espacio="O(n·S)"),
+    Estrategia("backtracking", backtracking.resolver, tiempo="O(2^n)", espacio="O(n)"),
+    Estrategia("voraz LPT", voraz_lpt.resolver, tiempo="O(n log n)", espacio="O(n)",
+               exacta=False),
 ]

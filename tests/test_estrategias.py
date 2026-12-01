@@ -39,6 +39,10 @@ CASOS_PRUEBA = [
     ("par-todos-pares-mitad-impar", (2, 2, 2), False),   # mitad 3, todo es par
     ("par-sin-forma", (1, 1, 4), False),                 # mitad 3: 1+1 no llega, 4 se pasa
     ("uno-mayor-que-la-mitad", (1, 2, 10, 1), False),    # mitad 7, el 10 no cabe
+    ("par-dos-2-y-un-6", (2, 2, 6), False),              # Aponte 25-nov: mitad 5, nadie llega
+    # Trampa de interpretación (Aponte, 25-nov): quien busque «dos subconjuntos
+    # disjuntos de igual suma» sin usar todos responde sí con {1} y {1}.
+    ("no-usar-todos", (1, 1, 5), False),
     # Repetidos (es un multiconjunto).
     ("repetidos-cuatro-3", (3, 3, 3, 3), True),
     ("repetidos-seis-1", (1, 1, 1, 1, 1, 1), True),
@@ -130,3 +134,73 @@ def test_semilla_reproducible():
     random.seed(0)  # el módulo random global no debe influir
     c = list(generar_lote(problema.generar_instancia, [3, 8], 5, 7))
     assert a == c
+
+
+# ---------------------------------------------------------------------------
+# Pruebas propias de cada estrategia
+# ---------------------------------------------------------------------------
+
+def _estrategia(nombre):
+    return next(e for e in ESTRATEGIAS if e.nombre == nombre)
+
+
+def test_lpt_se_equivoca_en_la_trampa():
+    """La voraz es una aproximación: en (3, 3, 2, 2, 2) dice no y la respuesta es sí."""
+    valor, solucion = _estrategia("voraz LPT").resolver((3, 3, 2, 2, 2))
+    assert valor is False
+    assert problema.sumas((3, 3, 2, 2, 2), solucion) in {(7, 5), (5, 7)}
+
+
+def test_lpt_siempre_devuelve_particion():
+    """Diga sí o no, la voraz entrega el reparto que armó (las pruebas lo verifican)."""
+    rng = random.Random(4)
+    for _ in range(200):
+        instancia = problema.generar_instancia(rng, rng.randint(1, 12), maximo=50)
+        valor, solucion = _estrategia("voraz LPT").resolver(instancia)
+        assert solucion is not None
+        problema.verificar(instancia, (valor, solucion))
+
+
+def test_lpt_cota_siete_sextos():
+    """El lado más pesado de LPT nunca pasa de 7/6 del mejor posible (Graham, 2 máquinas)."""
+    rng = random.Random(76)
+    lpt, fb = _estrategia("voraz LPT"), _estrategia("fuerza bruta")
+    for _ in range(300):
+        instancia = problema.generar_instancia(rng, rng.randint(2, 10), maximo=40, suma_par=False)
+        _, solucion = lpt.resolver(instancia)
+        pesado_lpt = max(problema.sumas(instancia, solucion))
+        # El mejor lado pesado posible, revisando todos los subconjuntos.
+        total = sum(instancia)
+        n = len(instancia)
+        optimo = min(max(s, total - s) for s in
+                     (sum(instancia[i] for i in range(n) if m >> i & 1) for m in range(2 ** n)))
+        assert 6 * pesado_lpt <= 7 * optimo, (instancia, pesado_lpt, optimo)
+
+
+@pytest.mark.parametrize("nombre", ["programación dinámica", "backtracking"])
+def test_n_grande_sin_romperse(nombre):
+    """Con n = 3000 la fuerza bruta no termina; las otras exactas sí, y sin desbordar la pila."""
+    estrategia = _estrategia(nombre)
+    si = (1,) * 3000                       # mitad 1500: el backtracking baja 1500 niveles
+    problema.verificar(si, estrategia.resolver(si), True)
+
+
+def test_trampa_de_paridad_para_backtracking():
+    """
+    Todos pares y la mitad impar: la respuesta es no, pero ninguna poda lo ve.
+    El backtracking prueba casi todas las combinaciones (crece como 2^n);
+    la programación dinámica llena su tabla igual que siempre, O(n·S).
+    Aquí se comprueba con n = 3000 en la tabla y n = 16 en el backtracking.
+    """
+    pd, bt = _estrategia("programación dinámica"), _estrategia("backtracking")
+    grande = (2,) * 2999 + (4,)            # suma 6002, mitad 3001
+    problema.verificar(grande, pd.resolver(grande), False)
+    chica = (2,) * 15 + (4,)               # suma 34, mitad 17
+    problema.verificar(chica, bt.resolver(chica), False)
+
+
+def test_programacion_dinamica_numeros_grandes_pocos():
+    """La tabla depende de S, no de n: pocos números enormes también se resuelven bien."""
+    pd = _estrategia("programación dinámica")
+    problema.verificar((100_000, 60_000, 40_000), pd.resolver((100_000, 60_000, 40_000)), True)
+    problema.verificar((100_000, 60_000, 40_002), pd.resolver((100_000, 60_000, 40_002)), False)
