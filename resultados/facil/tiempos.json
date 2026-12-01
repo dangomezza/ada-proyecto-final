@@ -1,0 +1,64 @@
+{
+  "inicio": "2026-12-01T13:41:01",
+  "fin": "2026-12-01T13:43:16",
+  "maquina": {
+    "plataforma": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "procesador": "arm",
+    "nucleos": 10,
+    "python": "3.14.4",
+    "implementacion": "CPython"
+  },
+  "instrumento": "proyecto.timer.Timer (forma start/stop, time.perf_counter), en ms",
+  "repeticiones": 1,
+  "filas": 25000,
+  "estrategias": [
+    {
+      "nombre": "fuerza bruta",
+      "tiempo": "O(n·2^n)",
+      "espacio": "O(n)",
+      "n_max": 20,
+      "exacta": true
+    },
+    {
+      "nombre": "programación dinámica",
+      "tiempo": "O(n·S)",
+      "espacio": "O(n·S)",
+      "n_max": null,
+      "exacta": true
+    },
+    {
+      "nombre": "backtracking",
+      "tiempo": "O(2^n)",
+      "espacio": "O(n)",
+      "n_max": null,
+      "exacta": true
+    },
+    {
+      "nombre": "voraz LPT",
+      "tiempo": "O(n log n)",
+      "espacio": "O(n)",
+      "n_max": null,
+      "exacta": false
+    }
+  ],
+  "omitidas": {},
+  "parametros": {
+    "titulo": "números de 1 a 1000",
+    "maximo": "1000",
+    "tamanos": [
+      5,
+      10,
+      15,
+      20,
+      25,
+      50,
+      100
+    ],
+    "por_tamano": 1000,
+    "semilla": 2027,
+    "topes": {
+      "fuerza bruta": 20
+    },
+    "familia": "facil"
+  }
+}

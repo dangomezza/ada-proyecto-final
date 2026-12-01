@@ -11,28 +11,39 @@ gráficas). Sustentación en la semana 16 (7 al 11 de diciembre).
 partir un multiconjunto de enteros positivos en dos subconjuntos de suma exactamente igual?
 {1, 2, 3, 4} → sí; {1, 2, 5} → no. Enunciado y convenciones en `proyecto/problema.py`.
 
-> **Estado (24-nov):** problema, verificador y fuerza bruta funcionando, con sus pruebas.
-> Programación dinámica, backtracking y voraz LPT tienen el contrato escrito y lanzan
-> `NotImplementedError`: sus pruebas se saltan hasta que existan. Requisitos y preguntas
-> pendientes en [`REQUISITOS.md`](REQUISITOS.md).
+> **Estado (1-dic):** las cuatro estrategias funcionan y pasan sus 128 pruebas. El experimento
+> completo (dos familias de instancias, 1000 por tamaño) está en `resultados/`, y el informe es
+> `Proyecto Final - Daniel Gómez.pdf`. Requisitos y preguntas pendientes en [`REQUISITOS.md`](REQUISITOS.md).
+
+| Estrategia | Tiempo | Espacio | ¿Siempre acierta? |
+|---|---|---|---|
+| Fuerza bruta | O(n·2^n) | O(n) | sí |
+| Programación dinámica (tabulación) | O(n·S), pseudopolinomial | O(n·S) | sí |
+| Backtracking con poda | O(2^n) peor caso | O(n) | sí |
+| Voraz LPT | O(n log n) | O(n) | no (lado pesado ≤ 7/6 del óptimo) |
 
 ## Estructura
 
 ```
 proyecto/
   problema.py          Partition: tamano(), generar_instancia(rng, n), verificar()
+  timer.py             la clase Timer de la clase del 20-nov (Real Python), tal cual
   estrategias/         una estrategia por módulo, todas con resolver(instancia) -> (sí/no, partición)
     __init__.py        ESTRATEGIAS: el registro que leen las pruebas y el medidor
     fuerza_bruta.py  programacion_dinamica.py  backtracking.py  voraz_lpt.py
   instancias.py        lotes aleatorios reproducibles (semilla maestra -> una semilla por instancia)
-  medir.py             corre todo y escribe resultados/tiempos.csv (+ .json con la máquina)
-  estadisticas.py      mediana, cuartiles, mín., máx., desviación por estrategia y n
-  graficas.py          diagramas de cajas por n y mediana contra n (escala log)
+  medir.py             corre todo con el Timer y escribe un CSV en ms (+ .json con la máquina)
+  experimento.py       el experimento del informe: dos familias, un solo comando
+  estadisticas.py      mediana, cuartiles, mín., máx., desviación, Wilcoxon por parejas, aciertos de LPT
+  graficas.py          diagramas de cajas y mediana contra n (escala log)
+  tablas.py            las tablas LaTeX del informe, escritas desde los CSV
 tests/
   test_problema.py     el generador y el verificador (que rechace cada tipo de error)
   test_estrategias.py  pruebas diseñadas, verificación cruzada y aleatorias (como el notebook de la subasta)
   test_herramientas.py la tubería de medición, probada con un problema de juguete
-resultados/            CSV, resúmenes y gráficas del experimento
+resultados/
+  dificil/             números de 1 a 2^n: tiempos.csv, resumen, significancia, aciertos, gráficas
+  facil/               números de 1 a 1000
 ```
 
 La estructura de las pruebas y los docstrings (Parámetros, Precondiciones,
@@ -43,11 +54,15 @@ sigue la plantilla del morral que dio Aponte.
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest                                   # pruebas
-.venv/bin/python -m proyecto.medir --tamanos 4 8 12 16 --por-tamano 1000 --semilla 2026
-.venv/bin/python -m proyecto.estadisticas resultados/tiempos.csv
-.venv/bin/python -m proyecto.graficas resultados/tiempos.csv
+.venv/bin/python -m pytest                          # las 128 pruebas
+.venv/bin/python -m proyecto.experimento            # mide las dos familias y lo analiza todo
+.venv/bin/python -m proyecto.experimento --analizar # solo estadística, gráficas y tablas
+.venv/bin/python -m proyecto.medir --tamanos 8 12 16 --maximo 2^n --tope "fuerza bruta=16"  # a medida
 ```
+
+El experimento completo toma unos 15 minutos de cómputo en un portátil (la mayor parte, la fuerza
+bruta y la tabla en los tamaños grandes de la familia difícil). Si el equipo se duerme, la medición
+se pausa pero no se altera: `perf_counter` no cuenta el tiempo de sueño.
 
 ## Para añadir una estrategia
 
