@@ -194,7 +194,8 @@ def graficar_razon(filas, casillas, carpeta, omitidas=()):
     tamanos = sorted({n for _, n in tiempos})
     figura, eje = plt.subplots(figsize=(graficas.ANCHO, 3.3), layout="constrained")
     eje.axhline(1, color=graficas.EJE, linewidth=1.1, linestyle=(0, (4, 3)), zorder=2)
-    series = []
+    # La línea del 1 entra como obstáculo de las etiquetas (sin nombre: no se rotula).
+    series = [("", [tamanos[0], tamanos[-1]], [1, 1])]
     for nombre in estrategias:
         ns = sorted(n for e, n in tiempos if e == nombre)
         razon = [statistics.median(tiempos[(nombre, n)]) / formula(nombre, n, casillas) for n in ns]

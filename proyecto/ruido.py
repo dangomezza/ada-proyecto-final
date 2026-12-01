@@ -183,8 +183,9 @@ def por_anterior(carpeta):
 def tabla_ruido(resumen):
     """Por tamaño y estrategia: variación entre repeticiones, entre instancias y sesgo."""
     lineas = [tablas.CIFRAS, r"\begin{tabular}{rl rrrr}", r"\toprule",
-              r"$n$ & estrategia & mediana (ms) & CV entre repeticiones & CV entre instancias & "
-              r"rondas / medición única \\", r"\midrule"]
+              r" & & mediana & \multicolumn{2}{c}{\makebox[0pt]{coeficiente de variación}} & rondas / \\",
+              r"\cmidrule(lr){4-5}",
+              r"$n$ & estrategia & (ms) & repeticiones & instancias & medición única \\", r"\midrule"]
     orden = [e.nombre for e in ESTRATEGIAS]
     cuerpo = []
     anterior = None
@@ -194,8 +195,8 @@ def tabla_ruido(resumen):
             cuerpo.append(r"\addlinespace[2pt]")
         cuerpo.append([str(n) if n != anterior else "", f["estrategia"],
                        tablas.numero(f["mediana_ms"]),
-                       tablas.numero(100 * float(f["cv_repeticiones"]), 2) + r"\,\%",
-                       tablas.numero(100 * float(f["cv_instancias"]), 2) + r"\,\%",
+                       tablas.porcentaje(100 * float(f["cv_repeticiones"])) + r"\,\%",
+                       tablas.porcentaje(100 * float(f["cv_instancias"])) + r"\,\%",
                        tablas.numero(f["razon_principal"], 3)])
         anterior = n
     lineas += tablas._cuerpo(cuerpo, [2, 3, 4, 5])

@@ -72,7 +72,7 @@ def test_tabla_de_ruido_formato():
     texto = ruido.tabla_ruido([{"estrategia": "backtracking", "n": 24, "instancias": 30,
                                 "mediana_ms": 47.9, "cv_repeticiones": 0.0123,
                                 "cv_instancias": 0.87, "razon_principal": 1.004}])
-    assert r"1{,}2\,\%" in texto and r"87\,\%" in texto and "1{,}00" in texto
+    assert r"1{,}2\,\%" in texto and r"87{,}0\,\%" in texto and "1{,}00" in texto
 
 
 def test_ruido_por_estrategia_anterior(tmp_path):

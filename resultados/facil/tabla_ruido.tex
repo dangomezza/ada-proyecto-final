@@ -1,38 +1,40 @@
 \addfontfeatures{Numbers={Lining,Monospaced}}
 \begin{tabular}{rl rrrr}
 \toprule
-$n$ & estrategia & mediana (ms) & CV entre repeticiones & CV entre instancias & rondas / medición única \\
+ & & mediana & \multicolumn{2}{c}{\makebox[0pt]{coeficiente de variación}} & rondas / \\
+\cmidrule(lr){4-5}
+$n$ & estrategia & (ms) & repeticiones & instancias & medición única \\
 \midrule
-5 & fuerza bruta & 0{,}0122\phantom{0} & 2{,}7\,\%\phantom{0} & 6{,}0\,\% & 0{,}989 \\
- & programación dinámica & 0{,}234\phantom{00} & 0{,}75\,\% & 32\,\%\phantom{{,}0} & 1{,}000 \\
- & backtracking & 0{,}00283 & 11\,\%\phantom{{,}00} & 25\,\%\phantom{{,}0} & 0{,}882 \\
- & voraz LPT & 0{,}00129 & 12\,\%\phantom{{,}00} & 26\,\%\phantom{{,}0} & 0{,}932 \\
+5 & fuerza bruta & 0{,}0122\phantom{0} & 2{,}7\,\% & 6{,}0\,\% & 0{,}989 \\
+ & programación dinámica & 0{,}234\phantom{00} & 0{,}8\,\% & 31{,}8\,\% & 1{,}000 \\
+ & backtracking & 0{,}00283 & 11{,}4\,\% & 24{,}9\,\% & 0{,}882 \\
+ & voraz LPT & 0{,}00129 & 12{,}3\,\% & 25{,}9\,\% & 0{,}932 \\
 \addlinespace[2pt]
-10 & fuerza bruta & 0{,}379\phantom{00} & 1{,}1\,\%\phantom{0} & 29\,\%\phantom{{,}0} & 0{,}986 \\
- & programación dinámica & 0{,}879\phantom{00} & 0{,}69\,\% & 17\,\%\phantom{{,}0} & 1{,}00\phantom{0} \\
- & backtracking & 0{,}0127\phantom{0} & 4{,}0\,\%\phantom{0} & 41\,\%\phantom{{,}0} & 0{,}944 \\
- & voraz LPT & 0{,}00192 & 9{,}0\,\%\phantom{0} & 2{,}6\,\% & 0{,}885 \\
+10 & fuerza bruta & 0{,}379\phantom{00} & 1{,}1\,\% & 28{,}9\,\% & 0{,}986 \\
+ & programación dinámica & 0{,}879\phantom{00} & 0{,}7\,\% & 17{,}1\,\% & 1{,}00\phantom{0} \\
+ & backtracking & 0{,}0127\phantom{0} & 4{,}0\,\% & 40{,}7\,\% & 0{,}944 \\
+ & voraz LPT & 0{,}00192 & 9{,}0\,\% & 2{,}6\,\% & 0{,}885 \\
 \addlinespace[2pt]
-15 & fuerza bruta & 2{,}60\phantom{000} & 0{,}58\,\% & 43\,\%\phantom{{,}0} & 0{,}992 \\
- & programación dinámica & 1{,}86\phantom{000} & 0{,}53\,\% & 14\,\%\phantom{{,}0} & 1{,}00\phantom{0} \\
- & backtracking & 0{,}0341\phantom{0} & 3{,}3\,\%\phantom{0} & 87\,\%\phantom{{,}0} & 0{,}981 \\
- & voraz LPT & 0{,}00258 & 13\,\%\phantom{{,}00} & 4{,}0\,\% & 0{,}930 \\
+15 & fuerza bruta & 2{,}60\phantom{000} & 0{,}6\,\% & 43{,}2\,\% & 0{,}992 \\
+ & programación dinámica & 1{,}86\phantom{000} & 0{,}5\,\% & 14{,}1\,\% & 1{,}00\phantom{0} \\
+ & backtracking & 0{,}0341\phantom{0} & 3{,}3\,\% & 87{,}4\,\% & 0{,}981 \\
+ & voraz LPT & 0{,}00258 & 12{,}8\,\% & 4{,}0\,\% & 0{,}930 \\
 \addlinespace[2pt]
-20 & fuerza bruta & 41{,}7\phantom{0000} & 0{,}32\,\% & 35\,\%\phantom{{,}0} & 0{,}995 \\
- & programación dinámica & 3{,}43\phantom{000} & 0{,}42\,\% & 12\,\%\phantom{{,}0} & 1{,}00\phantom{0} \\
- & backtracking & 0{,}0248\phantom{0} & 12\,\%\phantom{{,}00} & 96\,\%\phantom{{,}0} & 0{,}897 \\
- & voraz LPT & 0{,}00367 & 24\,\%\phantom{{,}00} & 25\,\%\phantom{{,}0} & 0{,}854 \\
+20 & fuerza bruta & 41{,}7\phantom{0000} & 0{,}3\,\% & 34{,}8\,\% & 0{,}995 \\
+ & programación dinámica & 3{,}43\phantom{000} & 0{,}4\,\% & 12{,}2\,\% & 1{,}00\phantom{0} \\
+ & backtracking & 0{,}0248\phantom{0} & 11{,}8\,\% & 96{,}2\,\% & 0{,}897 \\
+ & voraz LPT & 0{,}00367 & 24{,}0\,\% & 24{,}9\,\% & 0{,}854 \\
 \addlinespace[2pt]
-25 & programación dinámica & 4{,}89\phantom{000} & 0{,}30\,\% & 13\,\%\phantom{{,}0} & 1{,}00\phantom{0} \\
- & backtracking & 0{,}0247\phantom{0} & 6{,}7\,\%\phantom{0} & 64\,\%\phantom{{,}0} & 0{,}959 \\
- & voraz LPT & 0{,}00387 & 9{,}8\,\%\phantom{0} & 2{,}1\,\% & 0{,}901 \\
+25 & programación dinámica & 4{,}89\phantom{000} & 0{,}3\,\% & 13{,}0\,\% & 1{,}00\phantom{0} \\
+ & backtracking & 0{,}0247\phantom{0} & 6{,}7\,\% & 63{,}7\,\% & 0{,}959 \\
+ & voraz LPT & 0{,}00387 & 9{,}8\,\% & 2{,}1\,\% & 0{,}901 \\
 \addlinespace[2pt]
-50 & programación dinámica & 17{,}3\phantom{0000} & 0{,}32\,\% & 7{,}9\,\% & 1{,}00\phantom{0} \\
- & backtracking & 0{,}0304\phantom{0} & 6{,}0\,\%\phantom{0} & 66\,\%\phantom{{,}0} & 0{,}928 \\
- & voraz LPT & 0{,}00771 & 10\,\%\phantom{{,}00} & 2{,}3\,\% & 0{,}880 \\
+50 & programación dinámica & 17{,}3\phantom{0000} & 0{,}3\,\% & 7{,}9\,\% & 1{,}00\phantom{0} \\
+ & backtracking & 0{,}0304\phantom{0} & 6{,}0\,\% & 65{,}8\,\% & 0{,}928 \\
+ & voraz LPT & 0{,}00771 & 10{,}4\,\% & 2{,}3\,\% & 0{,}880 \\
 \addlinespace[2pt]
-100 & programación dinámica & 64{,}6\phantom{0000} & 0{,}28\,\% & 5{,}4\,\% & 1{,}00\phantom{0} \\
- & backtracking & 0{,}0538\phantom{0} & 11\,\%\phantom{{,}00} & 28\,\%\phantom{{,}0} & 0{,}882 \\
- & voraz LPT & 0{,}0166\phantom{0} & 15\,\%\phantom{{,}00} & 8{,}7\,\% & 0{,}892 \\
+100 & programación dinámica & 64{,}6\phantom{0000} & 0{,}3\,\% & 5{,}4\,\% & 1{,}00\phantom{0} \\
+ & backtracking & 0{,}0538\phantom{0} & 11{,}4\,\% & 27{,}7\,\% & 0{,}882 \\
+ & voraz LPT & 0{,}0166\phantom{0} & 15{,}5\,\% & 8{,}7\,\% & 0{,}892 \\
 \bottomrule
 \end{tabular}
