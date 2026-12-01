@@ -1,4 +1,4 @@
-"""
+r"""
 Tablas en LaTeX para el informe, escritas desde los CSV del experimento: así
 ninguna cifra del informe se copia a mano.
 
@@ -9,16 +9,83 @@ Uso:
 Lee resumen.csv, significancia.csv y aciertos.csv de esa carpeta (los escribe
 proyecto.estadisticas) y deja allí tabla_resumen.tex, tabla_crecimiento.tex,
 tabla_significancia.tex y tabla_aciertos.tex. Decimales con coma.
+
+Tipografía (principios de typeset.md de impeccable): cifras tabulares, todas
+del mismo ancho, y cada columna numérica alineada por la coma decimal. No se
+usa siunitx ni dcolumn, que el informe no carga: cada celda se rellena con
+\phantom hasta tener tantos decimales como la que más tiene en su columna, y
+la columna, alineada a la derecha, deja las comas una bajo otra. Los enteros
+de cinco cifras o más llevan un espacio fino entre millares (412\,396), como
+en el texto del informe. Sin reglas verticales: solo las de booktabs, que el
+preámbulo del informe redefine para dar la cabecera de color y la cebra.
 """
 
 import argparse
 import csv
 import math
+import re
 from collections import defaultdict
 from pathlib import Path
 
 ABREVIADA = {"fuerza bruta": "FB", "programación dinámica": "PD",
              "backtracking": "BT", "voraz LPT": "LPT"}
+
+
+# Las columnas de los bordes conservan su \tabcolsep (sin @{}): el preámbulo
+# colorea las filas con colortbl, que extiende el color \tabcolsep hacia cada
+# lado; con @{} y el \tabcolsep ancho que pone \ancho, la cebra y la cabecera
+# se salían del ancho del texto. Así color, reglas y texto miden lo mismo.
+
+# Al empezar cada tabla: cifras de ancho fijo y altura de mayúscula (tnum, lnum).
+# Queda dentro de la caja de la tabla, así que no toca el resto del documento.
+CIFRAS = r"\addfontfeatures{Numbers={Lining,Monospaced}}"
+
+_CELDA_NUMERICA = re.compile(r"^(?P<antes>[^\d]*?)(?P<entero>\d+)(?:\{,\}(?P<decimales>\d+))?(?P<despues>.*)$")
+
+
+def _miles(entero):
+    """412396 -> 412\\,396. Los de cuatro cifras quedan juntos (1321), como pide la RAE."""
+    if len(entero) < 5:
+        return entero
+    grupos = []
+    while entero:
+        grupos.insert(0, entero[-3:])
+        entero = entero[:-3]
+    return r"\,".join(grupos)
+
+
+def alinear(columna):
+    """Alinea por la coma una columna de celdas ya formateadas (con «{,}» decimal).
+
+    Cada celda se completa con \\phantom hasta tener tantos decimales como la
+    que más tiene; en una columna «r» las comas quedan una bajo otra. Lo que va
+    antes del número ($\\times$) o después (\\,\\%) se conserva, y debe ser
+    igual en toda la columna. Las celdas vacías o sin número quedan igual.
+    """
+    partes = [_CELDA_NUMERICA.match(c) if c else None for c in columna]
+    maximo = max((len(m["decimales"] or "") for m in partes if m), default=0)
+    alineadas = []
+    for celda, m in zip(columna, partes):
+        if not m:
+            alineadas.append(celda)
+            continue
+        decimales = m["decimales"] or ""
+        texto = m["antes"] + _miles(m["entero"]) + (r"{,}" + decimales if decimales else "")
+        # El relleno va al final, después del «\,\%»: así el signo queda pegado
+        # al número y las comas siguen alineadas (el sufijo mide lo mismo en todas).
+        hueco = ("" if decimales or not maximo else "{,}") + "0" * (maximo - len(decimales))
+        alineadas.append(texto + m["despues"] + (r"\phantom{" + hueco + "}" if hueco else ""))
+    return alineadas
+
+
+def _cuerpo(filas, columnas):
+    """Une las filas de una tabla. `filas` mezcla listas de celdas y líneas sueltas
+    (\\addlinespace); las columnas de `columnas` se alinean por la coma."""
+    celdas = [f for f in filas if isinstance(f, list)]
+    for j in columnas:
+        for fila, valor in zip(celdas, alinear([fila[j] for fila in celdas])):
+            fila[j] = valor
+    return [" & ".join(f) + r" \\" if isinstance(f, list) else f for f in filas]
 
 
 def _leer(ruta):
@@ -48,22 +115,24 @@ def valor_p(p):
 
 
 def tabla_resumen(filas):
-    lineas = [r"\begin{tabular}{@{}rl rrrrr r@{}}", r"\toprule",
+    lineas = [CIFRAS, r"\begin{tabular}{rl rrrrr r}", r"\toprule",
               r"$n$ & estrategia & mediana & mínimo & máximo & desviación & media & \% sí \\",
               r"\midrule"]
+    cuerpo = []
     anterior = None
     for f in sorted(filas, key=lambda f: (int(f["n"]), list(ABREVIADA).index(f["estrategia"])
                                           if f["estrategia"] in ABREVIADA else 9)):
         n = int(f["n"])
         if anterior is not None and n != anterior:
-            lineas.append(r"\addlinespace[2pt]")
-        lineas.append(" & ".join([
+            cuerpo.append(r"\addlinespace[2pt]")
+        cuerpo.append([
             str(n) if n != anterior else "", f["estrategia"],
             numero(f["mediana_ms"]), numero(f["minimo_ms"]), numero(f["maximo_ms"]),
             numero(f["desviacion_ms"]), numero(f["media_ms"]),
             numero(f["porcentaje_si"], 3) if f["porcentaje_si"] != "" else "",
-        ]) + r" \\")
+        ])
         anterior = n
+    lineas += _cuerpo(cuerpo, range(2, 8))
     lineas += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lineas)
 
@@ -75,52 +144,60 @@ def tabla_crecimiento(filas):
         medianas[f["estrategia"]][int(f["n"])] = float(f["mediana_ms"])
     estrategias = [e for e in ABREVIADA if e in medianas]
     tamanos = sorted({n for m in medianas.values() for n in m})
-    lineas = [r"\begin{tabular}{@{}l" + "r" * len(estrategias) + "@{}}", r"\toprule",
+    lineas = [CIFRAS, r"\begin{tabular}{l" + "r" * len(estrategias) + "}", r"\toprule",
               "de $n$ a $n'$ & " + " & ".join(estrategias) + r" \\", r"\midrule"]
+    cuerpo = []
     for a, b in zip(tamanos, tamanos[1:]):
         celdas = []
         for e in estrategias:
             m = medianas[e]
             celdas.append(rf"$\times${numero(m[b] / m[a], 2)}" if a in m and b in m and m[a] > 0 else "")
-        lineas.append(f"{a} $\\to$ {b} & " + " & ".join(celdas) + r" \\")
+        cuerpo.append([f"{a} $\\to$ {b}"] + celdas)
+    lineas += _cuerpo(cuerpo, range(1, len(estrategias) + 1))
     lineas += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lineas)
 
 
 def tabla_significancia(filas, parejas):
-    lineas = [r"\begin{tabular}{@{}rl rrrl@{}}", r"\toprule",
+    lineas = [CIFRAS, r"\begin{tabular}{rl rrrl}", r"\toprule",
               r"$n$ & A frente a B & pares & mediana de $t_A/t_B$ & A más lenta & valor $p$ \\",
               r"\midrule"]
+    cuerpo = []
     anterior = None
     for f in sorted(filas, key=lambda f: int(f["n"])):
         if (f["a"], f["b"]) not in parejas:
             continue
         n = int(f["n"])
         if anterior is not None and n != anterior:
-            lineas.append(r"\addlinespace[2pt]")
-        lineas.append(" & ".join([
+            cuerpo.append(r"\addlinespace[2pt]")
+        cuerpo.append([
             str(n) if n != anterior else "",
             f"{ABREVIADA.get(f['a'], f['a'])} frente a {ABREVIADA.get(f['b'], f['b'])}",
             f["pares"], numero(f["mediana_razon_a_b"]),
             numero(f["porcentaje_a_mas_lenta"], 3) + r"\,\%", valor_p(f["p"]),
-        ]) + r" \\")
+        ])
         anterior = n
+    # El valor p mezcla 0,98 con $<10^{-16}$: va alineado a la izquierda, sin rellenar.
+    lineas += _cuerpo(cuerpo, [2, 3, 4])
     lineas += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lineas)
 
 
 def tabla_aciertos(filas):
-    lineas = [r"\begin{tabular}{@{}r rrr rr@{}}", r"\toprule",
+    lineas = [CIFRAS, r"\begin{tabular}{r rrr rr}", r"\toprule",
               r"$n$ & con partición & LPT la encontró & aciertos & "
-              r"\multicolumn{2}{c}{diferencia al fallar} \\",
+              # \makebox[0pt]: el título que abarca dos columnas no les impone su
+              # ancho; si lo hiciera, \ancho calcularía mal el espacio y la tabla
+              # se saldría del margen. \ancho deja de sobra para que quepa.
+              r"\multicolumn{2}{c}{\makebox[0pt]{diferencia al fallar}} \\",
               r"\cmidrule(l){5-6}", r" & & & & mediana & máxima \\", r"\midrule"]
-    for f in filas:
-        lineas.append(" & ".join([
-            f["n"], f["con_particion"], f["la_encontro"],
-            numero(f["porcentaje_aciertos"], 3) + r"\,\%" if f["porcentaje_aciertos"] else "",
-            numero(f["mediana_diferencia_al_fallar"]) if f["mediana_diferencia_al_fallar"] else "",
-            f["maxima_diferencia_al_fallar"],
-        ]) + r" \\")
+    cuerpo = [[
+        f["n"], f["con_particion"], f["la_encontro"],
+        numero(f["porcentaje_aciertos"], 3) + r"\,\%" if f["porcentaje_aciertos"] else "",
+        numero(f["mediana_diferencia_al_fallar"]) if f["mediana_diferencia_al_fallar"] else "",
+        f["maxima_diferencia_al_fallar"],
+    ] for f in filas]
+    lineas += _cuerpo(cuerpo, range(1, 6))
     lineas += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lineas)
 

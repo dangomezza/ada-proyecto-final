@@ -116,8 +116,8 @@ def verificar(instancia, resultado, esperado=None):
     1. valor es un bool y, si se conoce la respuesta, coincide con ella.
     2. Si hay solucion: son posiciones válidas y sin repetir, y las sumas
        cuadran con valor (lados iguales si dijo sí, distintos si dijo no).
-    3. Un «sí» sin partición solo se acepta si se conoce la respuesta: de lo
-       contrario no habría con qué comprobarlo.
+    3. Un «sí» siempre trae su partición, con las posiciones en orden creciente:
+       sin ella no habría con qué comprobarlo.
     """
     valor, solucion = resultado
     assert isinstance(valor, bool), f"valor debe ser True o False, no {valor!r}"
@@ -125,10 +125,11 @@ def verificar(instancia, resultado, esperado=None):
         assert valor == esperado, f"respondió {valor} y la respuesta es {esperado}"
 
     if solucion is None:
-        assert not (valor and esperado is None), "dijo «sí» sin dar la partición"
+        assert not valor, "dijo «sí» sin dar la partición"
         return
 
     posiciones = list(solucion)
+    assert posiciones == sorted(posiciones), f"posiciones desordenadas: {solucion}"
     assert all(isinstance(i, int) and 0 <= i < len(instancia) for i in posiciones), \
         f"posiciones fuera de rango: {solucion}"
     assert len(set(posiciones)) == len(posiciones), f"posiciones repetidas: {solucion}"

@@ -11,7 +11,7 @@ gráficas). Sustentación en la semana 16 (7 al 11 de diciembre).
 partir un multiconjunto de enteros positivos en dos subconjuntos de suma exactamente igual?
 {1, 2, 3, 4} → sí; {1, 2, 5} → no. Enunciado y convenciones en `proyecto/problema.py`.
 
-> **Estado (1-dic):** las cuatro estrategias funcionan y pasan sus 128 pruebas. El experimento
+> **Estado (1-dic):** las cuatro estrategias funcionan y pasan sus 258 pruebas (130 de ejemplos y casos borde, y 128 por propiedades contra un oráculo independiente). El experimento
 > completo (dos familias de instancias, 1000 por tamaño) está en `resultados/`, y el informe es
 > `Proyecto Final - Daniel Gómez.pdf`. Requisitos y preguntas pendientes en [`REQUISITOS.md`](REQUISITOS.md).
 
@@ -54,7 +54,7 @@ sigue la plantilla del morral que dio Aponte.
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest                          # las 128 pruebas
+.venv/bin/python -m pytest                          # las 258 pruebas
 .venv/bin/python -m proyecto.experimento            # mide las dos familias y lo analiza todo
 .venv/bin/python -m proyecto.experimento --analizar # solo estadística, gráficas y tablas
 .venv/bin/python -m proyecto.medir --tamanos 8 12 16 --maximo 2^n --tope "fuerza bruta=16"  # a medida

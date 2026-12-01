@@ -46,7 +46,6 @@ def test_verificar_acepta_lo_correcto():
     problema.verificar((1, 2, 5), (False, None), False)
     problema.verificar((), (True, ()), True)
     problema.verificar((3, 3), (True, (1,)), True)            # repetidos: cualquiera de los dos 3
-    problema.verificar((1, 2, 3, 4), (True, None), True)      # sí sin partición, con respuesta conocida
     problema.verificar((3, 3, 2, 2, 2), (False, (0, 2, 3)), None)  # el voraz se equivocó sin mentir
 
 
@@ -57,6 +56,8 @@ def test_verificar_acepta_lo_correcto():
     ((1, 2, 3, 4), (True, (0, 4)), True),       # posición fuera de rango
     ((1, 2, 3, 4), (True, (0, 0, 3)), None),    # posición repetida
     ((1, 2, 3, 4), (True, None), None),         # sí sin partición y sin con qué comprobarlo
+    ((1, 2, 3, 4), (True, None), True),         # sí sin partición, aunque se conozca la respuesta
+    ((1, 2, 3, 4), (True, (3, 0)), True),       # posiciones desordenadas
     ((1, 2, 3, 4), (False, (0, 3)), None),      # dijo no, con una partición perfecta
     ((1, 2, 3, 4), (1, (0, 3)), True),          # valor que no es bool
 ])
