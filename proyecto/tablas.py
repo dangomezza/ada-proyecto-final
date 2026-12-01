@@ -7,10 +7,11 @@ Uso:
     python -m proyecto.tablas resultados/dificil
 
 Lee resumen.csv, significancia.csv y aciertos.csv de esa carpeta (los escribe
-proyecto.estadisticas) y deja allí tabla_resumen.tex, tabla_crecimiento.tex,
-tabla_significancia.tex y tabla_aciertos.tex. Decimales con coma.
+proyecto.estadisticas) y deja allí tabla_resumen.tex, tabla_significancia.tex y
+tabla_aciertos.tex. Decimales con coma. La tabla de crecimiento frente a la
+teoría la escribe proyecto.contraste.
 
-Tipografía (principios de typeset.md de impeccable): cifras tabulares, todas
+Tipografía: cifras tabulares, todas
 del mismo ancho, y cada columna numérica alineada por la coma decimal. No se
 usa siunitx ni dcolumn, que el informe no carga: cada celda se rellena con
 \phantom hasta tener tantos decimales como la que más tiene en su columna, y
@@ -24,7 +25,6 @@ import argparse
 import csv
 import math
 import re
-from collections import defaultdict
 from pathlib import Path
 
 ABREVIADA = {"fuerza bruta": "FB", "programación dinámica": "PD",
@@ -104,6 +104,11 @@ def numero(x, cifras=3):
     return f"{x:.{decimales}f}".replace(".", "{,}")
 
 
+def porcentaje(x):
+    """Un porcentaje con un decimal fijo y coma (53,3; 0,6; 100,0), sin el signo."""
+    return f"{float(x):.1f}".replace(".", "{,}")
+
+
 def valor_p(p):
     p = float(p)
     if p < 1e-16:
@@ -129,7 +134,7 @@ def tabla_resumen(filas):
             str(n) if n != anterior else "", f["estrategia"],
             numero(f["mediana_ms"]), numero(f["minimo_ms"]), numero(f["maximo_ms"]),
             numero(f["desviacion_ms"]), numero(f["media_ms"]),
-            numero(f["porcentaje_si"], 3) if f["porcentaje_si"] != "" else "",
+            porcentaje(f["porcentaje_si"]) if f["porcentaje_si"] != "" else "",
         ])
         anterior = n
     lineas += _cuerpo(cuerpo, range(2, 8))
@@ -137,30 +142,10 @@ def tabla_resumen(filas):
     return "\n".join(lineas)
 
 
-def tabla_crecimiento(filas):
-    """Cuántas veces crece la mediana cuando n sube un paso, por estrategia."""
-    medianas = defaultdict(dict)
-    for f in filas:
-        medianas[f["estrategia"]][int(f["n"])] = float(f["mediana_ms"])
-    estrategias = [e for e in ABREVIADA if e in medianas]
-    tamanos = sorted({n for m in medianas.values() for n in m})
-    lineas = [CIFRAS, r"\begin{tabular}{l" + "r" * len(estrategias) + "}", r"\toprule",
-              "de $n$ a $n'$ & " + " & ".join(estrategias) + r" \\", r"\midrule"]
-    cuerpo = []
-    for a, b in zip(tamanos, tamanos[1:]):
-        celdas = []
-        for e in estrategias:
-            m = medianas[e]
-            celdas.append(rf"$\times${numero(m[b] / m[a], 2)}" if a in m and b in m and m[a] > 0 else "")
-        cuerpo.append([f"{a} $\\to$ {b}"] + celdas)
-    lineas += _cuerpo(cuerpo, range(1, len(estrategias) + 1))
-    lineas += [r"\bottomrule", r"\end{tabular}"]
-    return "\n".join(lineas)
-
-
 def tabla_significancia(filas, parejas):
-    lineas = [CIFRAS, r"\begin{tabular}{rl rrrl}", r"\toprule",
-              r"$n$ & A frente a B & pares & mediana de $t_A/t_B$ & A más lenta & valor $p$ \\",
+    lineas = [CIFRAS, r"\begin{tabular}{rl rr ll}", r"\toprule",
+              r"$n$ & A frente a B & mediana de $t_A/t_B$ & A más lenta & "
+              r"$p$ (Wilcoxon) & $p$ (signos) \\",
               r"\midrule"]
     cuerpo = []
     anterior = None
@@ -173,12 +158,13 @@ def tabla_significancia(filas, parejas):
         cuerpo.append([
             str(n) if n != anterior else "",
             f"{ABREVIADA.get(f['a'], f['a'])} frente a {ABREVIADA.get(f['b'], f['b'])}",
-            f["pares"], numero(f["mediana_razon_a_b"]),
-            numero(f["porcentaje_a_mas_lenta"], 3) + r"\,\%", valor_p(f["p"]),
+            numero(f["mediana_razon_a_b"]),
+            porcentaje(f["porcentaje_a_mas_lenta"]) + r"\,\%", valor_p(f["p"]),
+            valor_p(f["p_signos"]) if f.get("p_signos", "") != "" else "",
         ])
         anterior = n
-    # El valor p mezcla 0,98 con $<10^{-16}$: va alineado a la izquierda, sin rellenar.
-    lineas += _cuerpo(cuerpo, [2, 3, 4])
+    # Los valores p mezclan 0,98 con $<10^{-16}$: van a la izquierda, sin rellenar.
+    lineas += _cuerpo(cuerpo, [2, 3])
     lineas += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lineas)
 
@@ -193,7 +179,7 @@ def tabla_aciertos(filas):
               r"\cmidrule(l){5-6}", r" & & & & mediana & máxima \\", r"\midrule"]
     cuerpo = [[
         f["n"], f["con_particion"], f["la_encontro"],
-        numero(f["porcentaje_aciertos"], 3) + r"\,\%" if f["porcentaje_aciertos"] else "",
+        porcentaje(f["porcentaje_aciertos"]) + r"\,\%" if f["porcentaje_aciertos"] else "",
         numero(f["mediana_diferencia_al_fallar"]) if f["mediana_diferencia_al_fallar"] else "",
         f["maxima_diferencia_al_fallar"],
     ] for f in filas]
@@ -211,7 +197,6 @@ def escribir(carpeta):
     resumen = _leer(carpeta / "resumen.csv")
     escritos = {
         "tabla_resumen.tex": tabla_resumen(resumen),
-        "tabla_crecimiento.tex": tabla_crecimiento(resumen),
         "tabla_significancia.tex": tabla_significancia(_leer(carpeta / "significancia.csv"), PAREJAS),
     }
     if (carpeta / "aciertos.csv").exists():

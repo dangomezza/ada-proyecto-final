@@ -214,6 +214,18 @@ def test_wilcoxon_cuentas_a_mano():
     assert wilcoxon([0, 0]) == (0.0, 0.0, 1.0)
 
 
+def test_prueba_de_signos_cuentas_a_mano():
+    from proyecto.estadisticas import prueba_de_signos
+    # 4 positivas y 1 negativa: P(X <= 1) = 6/32, dos colas = 12/32.
+    assert math.isclose(prueba_de_signos([1, 2, 3, 4, -9]), 12 / 32)
+    assert prueba_de_signos([5, -5]) == 1.0                    # 1 y 1: no dice nada
+    assert prueba_de_signos([0, 0]) == 1.0
+    assert prueba_de_signos([1] * 20) == 2 / 2 ** 20
+    # Pierde muchas veces por poco y gana pocas por mucho: Wilcoxon no lo ve, signos sí.
+    diferencias = [0.1] * 70 + [-10.0] * 30
+    assert wilcoxon(diferencias)[2] > 0.05 and prueba_de_signos(diferencias) < 0.001
+
+
 def test_significancia_y_aciertos():
     filas = []
     for i in range(40):

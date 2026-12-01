@@ -4,25 +4,30 @@ El experimento del informe, completo y reproducible con un solo comando:
     python -m proyecto.experimento            # mide, resume y grafica las dos familias
     python -m proyecto.experimento --analizar # solo resume y grafica lo ya medido
 
+Analizar es: estadística (proyecto.estadisticas), gráficas (proyecto.graficas),
+tablas (proyecto.tablas) y contraste con la teoría (proyecto.contraste).
+
 Dos familias de instancias, porque la dificultad de Partition no depende solo
 de n sino también del tamaño de los números (Mertens, 1998; Hayes, 2002):
 
 - «difícil»: cada número entre 1 y 2^n (tantos bits como números). Es la zona
-  de la transición de fase: cerca de la mitad de las veces no hay partición y
-  hay que buscar mucho para saberlo. Aquí se separan las cuatro estrategias.
-- «fácil»: cada número entre 1 y 1000. Con n desde ~12 casi siempre hay
-  partición, y la tabla de la programación dinámica crece solo con n·S.
+  de la transición de fase: en la mayoría de las instancias (entre el 76 y el
+  88 %) no hay partición, y hay que buscar mucho para saberlo. Aquí se separan
+  las cuatro estrategias.
+- «fácil»: cada número entre 1 y 1000, unos 10 bits fijos. Con n = 5 y 10
+  está cerca de la transición (el 1,2 y el 17,6 % tienen partición); desde
+  n = 15 casi siempre la hay, y la tabla crece solo con n·S.
 
 Cada familia tiene sus topes de n: una estrategia exponencial se deja de correr
 cuando una sola instancia ya tarda del orden de un segundo (con 1000 instancias
-por tamaño, un tamaño más costaría horas). Los topes salen de una medición
+por tamaño, un tamaño más costaría decenas de minutos). Los topes salen de una medición
 previa con 5 instancias por tamaño (1-dic).
 """
 
 import argparse
 from pathlib import Path
 
-from . import estadisticas, graficas, tablas
+from . import contraste, estadisticas, graficas, tablas
 from .estrategias import ESTRATEGIAS
 from .instancias import generar_lote
 from .medir import con_topes, generador_con_maximo, medir
@@ -65,6 +70,7 @@ def analizar(nombre, familia):
     estadisticas.main([str(ruta)])
     graficas.main([str(ruta), "--titulo", familia["titulo"]])
     tablas.main([str(ruta.parent)])
+    contraste.main([str(ruta.parent)])
 
 
 def main(argv=None):

@@ -13,7 +13,8 @@ Escribe junto al CSV:
   mínimo, máximo, desviación (todo en ms) y el porcentaje de respuestas «sí».
 - significancia.csv: por cada pareja de estrategias y cada n en que corrieron
   las dos, la prueba de rangos con signo de Wilcoxon sobre las mismas
-  instancias (pareadas).
+  instancias (pareadas) y, al lado, la prueba de signos, que solo cuenta
+  cuántas veces fue más lenta cada una.
 - aciertos.csv: qué tanto acierta la voraz (la única no exacta).
 
 También avisa si dos estrategias exactas dieron valores distintos en la misma
@@ -32,7 +33,7 @@ from pathlib import Path
 COLUMNAS_RESUMEN = ["estrategia", "n", "cantidad", "media_ms", "mediana_ms",
                     "q1_ms", "q3_ms", "minimo_ms", "maximo_ms", "desviacion_ms", "porcentaje_si"]
 COLUMNAS_SIGNIFICANCIA = ["n", "a", "b", "pares", "mediana_razon_a_b", "porcentaje_a_mas_lenta",
-                          "w_mas", "z", "p"]
+                          "w_mas", "z", "p", "p_signos"]
 COLUMNAS_ACIERTOS = ["n", "instancias", "con_particion", "la_encontro", "porcentaje_aciertos",
                      "mediana_diferencia_al_fallar", "maxima_diferencia_al_fallar"]
 
@@ -147,6 +148,27 @@ def wilcoxon(diferencias):
     return w_mas, z, p
 
 
+def prueba_de_signos(diferencias):
+    """
+    Prueba de signos, de dos colas y exacta (binomial con p = 1/2).
+
+    Solo mira el signo de cada diferencia: cuántas veces A fue más lenta que B
+    y cuántas más rápida (los empates se descartan). Complementa a Wilcoxon
+    cuando las diferencias no son simétricas: si A pierde muchas veces por poco
+    y gana pocas por mucho, Wilcoxon puede no ver nada y esta sí.
+
+    Retorna:
+    float: el valor p. Con todas las diferencias en 0, 1.
+    """
+    mas = sum(1 for x in diferencias if x > 0)
+    menos = sum(1 for x in diferencias if x < 0)
+    total = mas + menos
+    if total == 0:
+        return 1.0
+    cola = sum(math.comb(total, i) for i in range(min(mas, menos) + 1))
+    return min(1.0, 2 * cola / 2 ** total)
+
+
 def significancia(filas):
     """
     Compara cada pareja de estrategias en cada n, instancia por instancia.
@@ -172,12 +194,13 @@ def significancia(filas):
             pares = [(t[a], t[b]) for t in por_n[n] if a in t and b in t]
             if len(pares) < 2:
                 continue
-            w_mas, z, p = wilcoxon([ta - tb for ta, tb in pares])
+            diferencias = [ta - tb for ta, tb in pares]
+            w_mas, z, p = wilcoxon(diferencias)
             salida.append({
                 "n": n, "a": a, "b": b, "pares": len(pares),
                 "mediana_razon_a_b": statistics.median(ta / tb for ta, tb in pares if tb > 0),
                 "porcentaje_a_mas_lenta": 100 * sum(ta > tb for ta, tb in pares) / len(pares),
-                "w_mas": w_mas, "z": z, "p": p,
+                "w_mas": w_mas, "z": z, "p": p, "p_signos": prueba_de_signos(diferencias),
             })
     return salida
 

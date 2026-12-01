@@ -1,0 +1,36 @@
+{
+  "inicio": "2026-12-01T17:45:10",
+  "fin": "2026-12-01T18:05:18",
+  "maquina": {
+    "plataforma": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "procesador": "Apple M5",
+    "arquitectura": "arm64",
+    "nucleos": 10,
+    "memoria_gb": 16.0,
+    "python": "3.14.4",
+    "implementacion": "CPython",
+    "compilador": "Clang 21.0.0 (clang-2100.0.123.102)",
+    "librerias": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "pytest": "9.2.0"
+    }
+  },
+  "instrumentos": {
+    "memoria": "tracemalloc: pico reservado durante la llamada menos lo reservado al empezarla, con el recolector de basura apagado",
+    "operaciones": {
+      "fuerza bruta": "subconjuntos revisados",
+      "programación dinámica": "casillas de la tabla llenadas",
+      "backtracking": "llamadas a explorar (nodos del árbol)",
+      "voraz LPT": "números colocados"
+    }
+  },
+  "instancias": "las del experimento principal (mismas semillas y topes que tiempos.csv)",
+  "extra": {
+    "programación dinámica": {
+      "18": 20,
+      "20": 20
+    }
+  },
+  "filas": 33040
+}

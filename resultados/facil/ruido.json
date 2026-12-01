@@ -1,0 +1,31 @@
+{
+  "inicio": "2026-12-01T18:12:25",
+  "fin": "2026-12-01T18:13:07",
+  "maquina": {
+    "plataforma": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "procesador": "Apple M5",
+    "arquitectura": "arm64",
+    "nucleos": 10,
+    "memoria_gb": 16.0,
+    "python": "3.14.4",
+    "implementacion": "CPython",
+    "compilador": "Clang 21.0.0 (clang-2100.0.123.102)",
+    "librerias": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "pytest": "9.2.0"
+    }
+  },
+  "instrumento": "proyecto.medir.medir_llamado (Timer start/stop, gc apagado), en ms",
+  "instancias_por_tamano": 30,
+  "rondas": 10,
+  "semilla_orden": 1209,
+  "timer_vacio_ms": {
+    "llamadas": 10000,
+    "mediana": 0.00012500095181167126,
+    "minimo": 4.1000021155923605e-05,
+    "maximo": 0.0008749993867240846,
+    "percentil_95": 0.00016600097296759486
+  },
+  "filas": 7500
+}

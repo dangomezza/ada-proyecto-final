@@ -1,0 +1,92 @@
+n,estrategia,anterior,mediciones,mediana_ms
+5,backtracking,fuerza bruta,63,0.00275
+5,backtracking,ninguna,76,0.0028545000000000003
+5,backtracking,programación dinámica,75,0.00275
+5,backtracking,voraz LPT,86,0.002875
+5,fuerza bruta,backtracking,74,0.0120835
+5,fuerza bruta,ninguna,66,0.011959
+5,fuerza bruta,programación dinámica,92,0.0122915
+5,fuerza bruta,voraz LPT,68,0.012125
+5,programación dinámica,backtracking,77,0.233917
+5,programación dinámica,fuerza bruta,77,0.232375
+5,programación dinámica,ninguna,70,0.2336045
+5,programación dinámica,voraz LPT,76,0.2380625
+5,voraz LPT,backtracking,63,0.001291
+5,voraz LPT,fuerza bruta,84,0.001292
+5,voraz LPT,ninguna,88,0.0012705
+5,voraz LPT,programación dinámica,65,0.001334
+10,backtracking,fuerza bruta,66,0.011125
+10,backtracking,ninguna,91,0.013584
+10,backtracking,programación dinámica,67,0.013125
+10,backtracking,voraz LPT,76,0.0135205
+10,fuerza bruta,backtracking,66,0.380104
+10,fuerza bruta,ninguna,83,0.376916
+10,fuerza bruta,programación dinámica,82,0.38064600000000004
+10,fuerza bruta,voraz LPT,69,0.379583
+10,programación dinámica,backtracking,66,0.893583
+10,programación dinámica,fuerza bruta,89,0.897916
+10,programación dinámica,ninguna,73,0.879
+10,programación dinámica,voraz LPT,72,0.8525625
+10,voraz LPT,backtracking,87,0.001875
+10,voraz LPT,fuerza bruta,72,0.001916
+10,voraz LPT,ninguna,53,0.001834
+10,voraz LPT,programación dinámica,88,0.001958
+15,backtracking,fuerza bruta,87,0.029459
+15,backtracking,ninguna,67,0.03675
+15,backtracking,programación dinámica,70,0.034229499999999996
+15,backtracking,voraz LPT,76,0.029146
+15,fuerza bruta,backtracking,54,2.631771
+15,fuerza bruta,ninguna,81,2.471041
+15,fuerza bruta,programación dinámica,96,2.6589795
+15,fuerza bruta,voraz LPT,69,2.593458
+15,programación dinámica,backtracking,81,1.856459
+15,programación dinámica,fuerza bruta,61,1.814084
+15,programación dinámica,ninguna,80,1.8588545
+15,programación dinámica,voraz LPT,78,1.901646
+15,voraz LPT,backtracking,72,0.002458
+15,voraz LPT,fuerza bruta,86,0.002625
+15,voraz LPT,ninguna,72,0.002541
+15,voraz LPT,programación dinámica,70,0.002667
+20,backtracking,fuerza bruta,79,0.024666
+20,backtracking,ninguna,75,0.027416
+20,backtracking,programación dinámica,83,0.024834
+20,backtracking,voraz LPT,63,0.024083
+20,fuerza bruta,backtracking,82,41.875792000000004
+20,fuerza bruta,ninguna,61,44.614416
+20,fuerza bruta,programación dinámica,75,39.594208
+20,fuerza bruta,voraz LPT,82,42.2931665
+20,programación dinámica,backtracking,73,3.518041
+20,programación dinámica,fuerza bruta,73,3.514292
+20,programación dinámica,ninguna,89,3.410125
+20,programación dinámica,voraz LPT,65,3.400459
+20,voraz LPT,backtracking,73,0.003583
+20,voraz LPT,fuerza bruta,73,0.003916
+20,voraz LPT,ninguna,75,0.003458
+20,voraz LPT,programación dinámica,79,0.003834
+25,backtracking,ninguna,93,0.023375
+25,backtracking,programación dinámica,106,0.027354
+25,backtracking,voraz LPT,101,0.024417
+25,programación dinámica,backtracking,91,5.219458
+25,programación dinámica,ninguna,104,4.8315625
+25,programación dinámica,voraz LPT,105,4.851959
+25,voraz LPT,backtracking,115,0.00375
+25,voraz LPT,ninguna,103,0.003875
+25,voraz LPT,programación dinámica,82,0.004083
+50,backtracking,ninguna,100,0.0298125
+50,backtracking,programación dinámica,102,0.0308335
+50,backtracking,voraz LPT,98,0.030666
+50,programación dinámica,backtracking,108,17.2766875
+50,programación dinámica,ninguna,92,17.580167
+50,programación dinámica,voraz LPT,100,17.306312
+50,voraz LPT,backtracking,100,0.0075
+50,voraz LPT,ninguna,108,0.007667
+50,voraz LPT,programación dinámica,92,0.008
+100,backtracking,ninguna,97,0.053833
+100,backtracking,programación dinámica,89,0.059584
+100,backtracking,voraz LPT,114,0.049875
+100,programación dinámica,backtracking,110,64.45904150000001
+100,programación dinámica,ninguna,97,64.632375
+100,programación dinámica,voraz LPT,93,64.571416
+100,voraz LPT,backtracking,80,0.015333
+100,voraz LPT,ninguna,106,0.0157915
+100,voraz LPT,programación dinámica,114,0.017979
