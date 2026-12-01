@@ -18,8 +18,9 @@ Representación que comparten todas las estrategias:
   - solucion: las POSICIONES de los números que van al primer subconjunto, en
     orden creciente; el resto va al segundo. Posiciones y no valores porque hay
     repetidos: en (3, 3) hay que decir cuál de los dos 3 va a cada lado.
-    Puede ser None si la estrategia no construye la partición. Aponte (20-nov)
-    dijo que es bueno devolverla además del sí/no.
+    Es None cuando la respuesta es no; un «sí» siempre trae su partición, que
+    es lo que permite comprobarlo. Aponte (20-nov) dijo que es bueno
+    devolverla además del sí/no.
 
 Caso vacío: () da sí (dos subconjuntos vacíos, los dos suman 0).
 """
@@ -28,9 +29,9 @@ import random
 
 NOMBRE = "Partition"
 
-# Valor máximo de cada número en las instancias aleatorias. Provisional: el
-# diseño del experimento (qué tan grandes son los números frente a n) se decide
-# después; según Hayes (2002), las instancias difíciles aparecen cuando los
+# Valor máximo por defecto de cada número: el de la familia «fácil» del
+# experimento. La «difícil» usa 2^n (ver medir.generador_con_maximo): según
+# Mertens (1998) y Hayes (2002), las instancias difíciles aparecen cuando los
 # números tienen casi tantos bits como elementos hay.
 MAXIMO_POR_DEFECTO = 1000
 

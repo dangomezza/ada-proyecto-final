@@ -44,8 +44,8 @@ logging.getLogger("fontTools").setLevel(logging.ERROR)
 # Ancho del texto del informe: A4 (21 cm) menos 2,3 cm de margen a cada lado.
 ANCHO = 16.4 / 2.54
 
-# Paleta categórica de cuatro colores, validada con el validador de la skill
-# dataviz comparando TODAS las parejas (en la gráfica de medianas cualquier
+# Paleta categórica de cuatro colores, validada con un validador de paletas
+# (OKLab, simulación de daltonismo) comparando TODAS las parejas (en la gráfica de medianas cualquier
 # línea puede quedar junto a cualquier otra): separación con daltonismo
 # (protanopia, deuteranopia) ΔE ≥ 13 en la peor pareja y ΔE ≥ 24 con visión
 # normal. El amarillo queda por debajo de 3:1 de contraste con el blanco: por

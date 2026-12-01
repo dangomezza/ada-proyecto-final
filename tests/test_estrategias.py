@@ -8,8 +8,8 @@ Pruebas de las estrategias, con la estructura del notebook de la subasta:
 3. Pruebas aleatorias: cientos de instancias pequeñas al azar; la fuerza bruta
    da la referencia y cada estrategia se compara contra ella.
 
-Una estrategia que todavía lanza NotImplementedError se salta (skip) en vez de
-fallar. Las pruebas no demuestran que una implementación sea correcta, pero
+Si una estrategia lanzara NotImplementedError (una nueva a medio hacer), se
+salta (skip) en vez de fallar. Las pruebas no demuestran que una implementación sea correcta, pero
 bajan mucho la probabilidad de que tenga errores.
 """
 

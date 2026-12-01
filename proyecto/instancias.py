@@ -22,7 +22,8 @@ def generar_lote(generador, tamanos, por_tamano, semilla):
 
     Retorna:
     iterador de tuplas (id, n, semilla_instancia, instancia). Es un iterador
-    para no tener 20.000 instancias en memoria a la vez.
+    para no tener en memoria a la vez las miles de instancias de un
+    experimento (17 000 en el del informe).
     """
     maestra = random.Random(semilla)
     ident = 0

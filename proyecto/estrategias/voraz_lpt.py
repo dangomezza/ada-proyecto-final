@@ -19,7 +19,7 @@ Qué garantiza:
   LPT arma 3+2+2 = 7 contra 3+2 = 5 y dice no, pero 3+3 contra 2+2+2 sirve.
   Por eso va con exacta=False: las pruebas solo le exigen que no mienta.
 - Como aproximación: el lado más pesado nunca pasa de 7/6 del mejor posible
-  (cota de Graham para dos máquinas). Ver la sección de LPT de las notas de clase.
+  (Graham, 1969, teorema 2: 4/3 - 1/(3m) con m = 2 máquinas).
 
 Complejidad del código de abajo:
 - Tiempo: O(n log n). Ordenar cuesta O(n log n); después cada número se

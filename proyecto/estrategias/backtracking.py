@@ -35,6 +35,13 @@ Complejidad del código de abajo:
   podas cortan mucho más, y cuando la respuesta es sí suele encontrarla pronto.
 - Espacio: O(n): la pila de llamadas recursivas tiene a lo sumo n niveles,
   más las listas del orden, de las sumas restantes y del lado A.
+
+Límite de recursión: si n + 50 pasa del límite de Python, se sube a n + 50
+mientras dura la búsqueda. Basta cuando resolver se llama desde una pila poco
+profunda, como en las pruebas y el experimento (n ≤ 100 con backtracking). Si
+se llamara desde una pila ya profunda con n cerca del límite, podría faltar;
+lo seguro sería sumar n al límite actual. No se cambió para no alterar el
+código que se midió.
 """
 
 import sys
