@@ -11,9 +11,8 @@ gráficas). Sustentación en la semana 16 (7 al 11 de diciembre).
 partir un multiconjunto de enteros positivos en dos subconjuntos de suma exactamente igual?
 {1, 2, 3, 4} → sí; {1, 2, 5} → no. Enunciado y convenciones en `proyecto/problema.py`.
 
-> **Estado (1-dic):** las cuatro estrategias funcionan y pasan sus 286 pruebas (128 de ellas por
-> propiedades contra un oráculo independiente). El experimento principal (dos familias de instancias,
-> 1000 por tamaño) y el complementario de memoria y operaciones básicas están en `resultados/`, y el
+> **Estado:** 286 pruebas aprobadas, incluidas 128 por propiedades. Los datos del experimento principal
+> (dos familias, 1000 instancias por tamaño) y de los complementos de memoria, operaciones y ruido están en `resultados/`, y el
 > informe es `Proyecto Final - Daniel Gómez.pdf`.
 
 | Estrategia | Tiempo | Espacio | ¿Siempre acierta? |
@@ -29,7 +28,7 @@ partir un multiconjunto de enteros positivos en dos subconjuntos de suma exactam
 proyecto/
   problema.py          Partition: tamano(), generar_instancia(rng, n), verificar()
   timer.py             la clase Timer de la clase del 20-nov (Real Python), tal cual
-  estrategias/         una estrategia por módulo, todas con resolver(instancia) -> (sí/no, partición)
+  estrategias/         una estrategia por módulo, todas con resolver(instancia) -> (valor, solucion)
     __init__.py        ESTRATEGIAS: el registro que leen las pruebas y el medidor
     fuerza_bruta.py  programacion_dinamica.py  backtracking.py  voraz_lpt.py
   instancias.py        lotes aleatorios reproducibles (semilla maestra -> una semilla por instancia)
@@ -50,19 +49,24 @@ tests/
   test_contraste_y_ruido.py  el bootstrap, las fórmulas y el resumen de las repeticiones
 resultados/
   dificil/             números de 1 a 2^n: tiempos.csv, resumen, significancia, aciertos,
-                       recursos.csv (memoria y operaciones), tablas .tex y gráficas
+                       recursos.csv, ruido.csv, tablas .tex y gráficas
   facil/               números de 1 a 1000, lo mismo
 requirements.txt       versiones mínimas
 requirements-exactas.txt  las versiones exactas con que se midió (pip freeze)
 ```
 
-La estructura de las pruebas y los docstrings (Parámetros, Precondiciones,
-Retorna) sigue la del notebook del parcial 2 (subasta de acciones), que a su vez
-sigue la plantilla del morral que dio Aponte.
+Las pruebas siguen la estructura de los cuadernos de morral y subasta del curso.
+Cada estrategia documenta el parámetro y el resultado de su función. El anexo B del
+informe muestra el mismo código con sus comentarios y omite los docstrings.
+
+La entrada es una tupla de enteros positivos. `solucion` contiene las posiciones del primer lado en orden
+creciente. Las exactas devuelven `None` si no hay partición exacta. LPT devuelve siempre las posiciones
+del lado que construyó, incluso cuando las sumas difieren.
 
 ## Uso
 
-Con Python 3.10 o más reciente (se midió con CPython 3.14.4), desde esta carpeta:
+Los comandos usan CPython 3.14.4, como en el experimento. Para Python 3.10 o 3.11 usa
+`requirements.txt` en el paso de instalación.
 
 ```bash
 python3 -m venv .venv
@@ -104,7 +108,7 @@ guarda su fila del CSV:
 
 1. Su módulo en `proyecto/estrategias/`, con `resolver(instancia)` que retorne `(valor, solucion)`.
 2. Una línea en `estrategias/__init__.py` con su complejidad (`tiempo`, `espacio`) y, si es
-   exponencial, un `n_max`. Si no siempre acierta (voraz, aproximada): `exacta=False`.
+   exponencial, un `n_max`. Para una estrategia aproximada, usa `exacta=False`.
 3. Las pruebas la toman solas: casos diseñados, cruzados y aleatorios contra la fuerza bruta.
 4. Para los experimentos complementarios: cómo contar su operación básica en
    `recursos.contar_operaciones` y su función de complejidad en `contraste.formula`.
