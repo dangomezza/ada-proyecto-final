@@ -11,7 +11,7 @@ gráficas). Sustentación en la semana 16 (7 al 11 de diciembre).
 partir un multiconjunto de enteros positivos en dos subconjuntos de suma exactamente igual?
 {1, 2, 3, 4} → sí; {1, 2, 5} → no. Enunciado y convenciones en `proyecto/problema.py`.
 
-> **Estado:** 286 pruebas aprobadas, incluidas 128 por propiedades. Los datos del experimento principal
+> **Estado:** 289 pruebas aprobadas, incluidas 128 por propiedades. Los datos del experimento principal
 > (dos familias, 1000 instancias por tamaño) y de los complementos de memoria, operaciones y ruido están en `resultados/`, y el
 > informe es `Proyecto Final - Daniel Gómez.pdf`.
 
@@ -37,15 +37,19 @@ proyecto/
   contraste.py         crecimiento medido frente al teórico (bootstrap) y prueba de la razón
   recursos.py          experimento complementario: memoria (tracemalloc) y operaciones básicas
   ruido.py             experimento complementario: repeticiones, costo del Timer, orden al azar
-  estadisticas.py      mediana, cuartiles, mín., máx., desviación, Wilcoxon por parejas, aciertos de LPT
+  lenguaje_c.py        las mismas instancias con las estrategias en C, frente a Python
+  estadisticas.py      media, mediana, cuartiles, rango, varianza, desviación, CV, Wilcoxon por parejas, aciertos de LPT
   graficas.py          diagramas de cajas y mediana contra n (escala log)
   tablas.py            las tablas LaTeX del informe, escritas desde los CSV
+c/partition.c          las cuatro estrategias en C
+correr_experimento.sh  comprueba que la máquina esté libre y corre todo el experimento
 tests/
   test_problema.py     el generador y el verificador (que rechace cada tipo de error)
   test_estrategias.py  pruebas diseñadas, verificación cruzada y aleatorias (como el notebook de la subasta)
   test_herramientas.py la tubería de medición, probada con un problema de juguete
   test_propiedades.py  reglas que deben cumplirse en toda instancia (oráculo, invariancias, certificado)
   test_recursos.py     que los contadores de operaciones y la medición de memoria digan la verdad
+  test_lenguaje_c.py   que C responda lo mismo que Python y que se emparejen bien
   test_contraste_y_ruido.py  el bootstrap, las fórmulas y el resumen de las repeticiones
 resultados/
   dificil/             números de 1 a 2^n: tiempos.csv, resumen, significancia, aciertos,
@@ -71,17 +75,25 @@ Los comandos usan CPython 3.14.4, como en el experimento. Para Python 3.10 o 3.1
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-exactas.txt     # las mismas versiones del informe
-.venv/bin/python -m pytest                            # las 286 pruebas
+.venv/bin/python -m pytest                            # las 289 pruebas
 .venv/bin/python -m proyecto.experimento --analizar   # rehace estadística, tablas y gráficas desde los CSV
 .venv/bin/python -m proyecto.recursos --analizar      # lo mismo para memoria y operaciones
 .venv/bin/python -m proyecto.ruido --analizar         # y para las repeticiones
+.venv/bin/python -m proyecto.lenguaje_c --analizar    # Python frente a C
 ```
 
-Con eso se regeneran, desde los datos medidos, todas las tablas y figuras del informe. Para volver a
+El experimento completo, con la máquina libre (macOS, con el compilador `cc`):
+
+```bash
+./correr_experimento.sh --revisar    # solo comprueba corriente, carga y aplicaciones abiertas
+./correr_experimento.sh              # comprueba, mide todo y deja resultados/condiciones.txt
+```
+
+Con `--analizar` se regeneran, desde los datos medidos, todas las tablas y figuras del informe. Para volver a
 medir (los tiempos absolutos serán los de la máquina en que se corra):
 
 ```bash
-.venv/bin/python -m proyecto.experimento               # mide las dos familias (unos 85 min) y lo analiza todo
+.venv/bin/python -m proyecto.experimento               # mide las dos familias y lo analiza todo
 .venv/bin/python -m proyecto.recursos                  # memoria y operaciones, en paralelo (unos 30 min)
 .venv/bin/python -m proyecto.ruido                     # repeticiones; con la máquina sin otra carga
 .venv/bin/python -m proyecto.experimento --familia facil   # una sola familia

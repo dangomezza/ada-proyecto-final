@@ -24,3 +24,6 @@ resultados/a-medida/
 
 # El zip de la entrega se arma desde HEAD (no se versiona)
 *.zip
+
+# Copias que hace correr_experimento.sh antes de medir
+.respaldos/
