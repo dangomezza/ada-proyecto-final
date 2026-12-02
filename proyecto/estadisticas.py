@@ -31,7 +31,8 @@ from itertools import combinations
 from pathlib import Path
 
 COLUMNAS_RESUMEN = ["estrategia", "n", "cantidad", "media_ms", "mediana_ms",
-                    "q1_ms", "q3_ms", "minimo_ms", "maximo_ms", "desviacion_ms", "porcentaje_si"]
+                    "q1_ms", "q3_ms", "minimo_ms", "maximo_ms", "desviacion_ms", "porcentaje_si",
+                    "rango_ms", "rango_intercuartil_ms", "varianza_ms2", "coeficiente_variacion"]
 COLUMNAS_SIGNIFICANCIA = ["n", "a", "b", "pares", "mediana_razon_a_b", "porcentaje_a_mas_lenta",
                           "w_mas", "z", "p", "p_signos"]
 COLUMNAS_ACIERTOS = ["n", "instancias", "con_particion", "la_encontro", "porcentaje_aciertos",
@@ -91,6 +92,10 @@ def resumen(filas):
             "desviacion_ms": desviacion,
             "porcentaje_si": (100 * sies[(estrategia, n)] / len(tiempos)
                               if "valor" in filas[0] else ""),
+            "rango_ms": max(tiempos) - min(tiempos),
+            "rango_intercuartil_ms": q3 - q1,
+            "varianza_ms2": desviacion ** 2,
+            "coeficiente_variacion": desviacion / statistics.fmean(tiempos),
         })
     return salida
 

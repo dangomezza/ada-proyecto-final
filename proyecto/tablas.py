@@ -7,9 +7,9 @@ Uso:
     python -m proyecto.tablas resultados/dificil
 
 Lee resumen.csv, significancia.csv y aciertos.csv de esa carpeta (los escribe
-proyecto.estadisticas) y deja allí tabla_resumen.tex, tabla_significancia.tex y
-tabla_aciertos.tex. Decimales con coma. La tabla de crecimiento frente a la
-teoría la escribe proyecto.contraste.
+proyecto.estadisticas) y deja allí tabla_resumen.tex, tabla_dispersion.tex,
+tabla_significancia.tex y tabla_aciertos.tex. Decimales con coma. La tabla de
+crecimiento frente a la teoría la escribe proyecto.contraste.
 
 Tipografía: cifras tabulares, todas
 del mismo ancho, y cada columna numérica alineada por la coma decimal. No se
@@ -119,14 +119,20 @@ def valor_p(p):
     return rf"${mantisa.replace('.', '{,}')}\times10^{{{int(exponente)}}}$"
 
 
+def _en_orden(filas):
+    """Las filas por tamaño y, dentro de cada uno, en el orden de ABREVIADA."""
+    orden = list(ABREVIADA)
+    return sorted(filas, key=lambda f: (int(f["n"]), orden.index(f["estrategia"])
+                                        if f["estrategia"] in orden else len(orden)))
+
+
 def tabla_resumen(filas):
     lineas = [CIFRAS, r"\begin{tabular}{rl rrrrr r}", r"\toprule",
               r"$n$ & estrategia & mediana & mínimo & máximo & desviación & media & \% sí \\",
               r"\midrule"]
     cuerpo = []
     anterior = None
-    for f in sorted(filas, key=lambda f: (int(f["n"]), list(ABREVIADA).index(f["estrategia"])
-                                          if f["estrategia"] in ABREVIADA else 9)):
+    for f in _en_orden(filas):
         n = int(f["n"])
         if anterior is not None and n != anterior:
             cuerpo.append(r"\addlinespace[2pt]")
@@ -135,6 +141,29 @@ def tabla_resumen(filas):
             numero(f["mediana_ms"]), numero(f["minimo_ms"]), numero(f["maximo_ms"]),
             numero(f["desviacion_ms"]), numero(f["media_ms"]),
             porcentaje(f["porcentaje_si"]) if f["porcentaje_si"] != "" else "",
+        ])
+        anterior = n
+    lineas += _cuerpo(cuerpo, range(2, 8))
+    lineas += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(lineas)
+
+
+def tabla_dispersion(filas):
+    """Rango, cuartiles, rango intercuartil, desviación y coeficiente de variación."""
+    lineas = [CIFRAS, r"\begin{tabular}{rl rrrrr r}", r"\toprule",
+              r"$n$ & estrategia & rango & $Q_1$ & $Q_3$ & $Q_3-Q_1$ & desviación & CV \\",
+              r"\midrule"]
+    cuerpo = []
+    anterior = None
+    for f in _en_orden(filas):
+        n = int(f["n"])
+        if anterior is not None and n != anterior:
+            cuerpo.append(r"\addlinespace[2pt]")
+        cuerpo.append([
+            str(n) if n != anterior else "", f["estrategia"],
+            numero(f["rango_ms"]), numero(f["q1_ms"]), numero(f["q3_ms"]),
+            numero(f["rango_intercuartil_ms"]), numero(f["desviacion_ms"]),
+            porcentaje(100 * float(f["coeficiente_variacion"])) + r"\,\%",
         ])
         anterior = n
     lineas += _cuerpo(cuerpo, range(2, 8))
@@ -197,6 +226,7 @@ def escribir(carpeta):
     resumen = _leer(carpeta / "resumen.csv")
     escritos = {
         "tabla_resumen.tex": tabla_resumen(resumen),
+        "tabla_dispersion.tex": tabla_dispersion(resumen),
         "tabla_significancia.tex": tabla_significancia(_leer(carpeta / "significancia.csv"), PAREJAS),
     }
     if (carpeta / "aciertos.csv").exists():

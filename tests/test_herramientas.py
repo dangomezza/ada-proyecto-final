@@ -121,6 +121,15 @@ def test_resumen_con_valores_conocidos():
     assert f["media_ms"] == 4
 
 
+def test_resumen_trae_las_medidas_de_dispersion():
+    filas = [{"estrategia": "x", "n": 1, "tiempo_ms": float(t)} for t in (1, 2, 3, 4)]
+    (f,) = resumen(filas)
+    assert f["rango_ms"] == 3.0
+    assert f["rango_intercuartil_ms"] == f["q3_ms"] - f["q1_ms"] == 2.5
+    assert f["varianza_ms2"] == pytest.approx(5 / 3)
+    assert f["coeficiente_variacion"] == pytest.approx((5 / 3) ** 0.5 / 2.5)
+
+
 def test_discrepancias():
     filas = [
         {"instancia": "0", "estrategia": "a", "valor": "5"},
