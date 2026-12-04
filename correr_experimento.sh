@@ -60,7 +60,9 @@ $PY -m pytest -q
 $PY -m proyecto.experimento
 $PY -m proyecto.ruido
 $PY -m proyecto.lenguaje_c
-$PY -m proyecto.recursos   # memoria y operaciones: no se cronometra, va al final
+# Memoria y operaciones no se cronometran ni dependen de la carga: recursos.csv se
+# rehízo aparte (4-dic, ya con Karmarkar-Karp). Aquí solo se une con los tiempos nuevos.
+$PY -m proyecto.recursos --analizar
 
 {
   print "\nFin: $(date '+%Y-%m-%d %H:%M:%S')"
