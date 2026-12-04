@@ -11,8 +11,10 @@ gráficas). Sustentación en la semana 16 (7 al 11 de diciembre).
 partir un multiconjunto de enteros positivos en dos subconjuntos de suma exactamente igual?
 {1, 2, 3, 4} → sí; {1, 2, 5} → no. Enunciado y convenciones en `proyecto/problema.py`.
 
-> **Estado:** 318 pruebas aprobadas, incluidas 128 por propiedades. Los datos del experimento principal
-> (dos familias, 1000 instancias por tamaño) y de los complementos de memoria, operaciones y ruido están en `resultados/`, y el
+> **Estado:** 330 pruebas aprobadas, incluidas 128 por propiedades. Los datos del experimento principal
+> (dos familias, 1000 instancias por tamaño, medidas el 4-dic con la máquina libre) y de los complementos de memoria,
+> operaciones, ruido, C y error relativo están en `resultados/`; una medición en otras condiciones, en
+> `resultados/escenarios/`. El
 > informe es `Proyecto Final - Daniel Gómez.pdf`.
 
 | Estrategia | Tiempo | Espacio | ¿Siempre acierta? |
@@ -39,10 +41,12 @@ proyecto/
   recursos.py          experimento complementario: memoria (tracemalloc) y operaciones básicas
   ruido.py             experimento complementario: repeticiones, costo del Timer, orden al azar
   lenguaje_c.py        las mismas instancias con las estrategias en C, frente a Python
+  escenarios.py        el experimento medido en otras condiciones (con carga, Colab), frente a la corrida oficial
   estadisticas.py      media, mediana, cuartiles, rango, varianza, desviación, CV, Wilcoxon por parejas, aciertos de Karmarkar-Karp
   graficas.py          diagramas de cajas y mediana contra n (escala log)
   tablas.py            las tablas LaTeX del informe, escritas desde los CSV
 c/partition.c          las cuatro estrategias en C
+colab/medir_en_colab.ipynb  mide el experimento principal en Google Colab desde el ZIP de la entrega
 correr_experimento.sh  comprueba que la máquina esté libre y corre todo el experimento
 tests/
   test_problema.py     el generador y el verificador (que rechace cada tipo de error)
@@ -53,6 +57,7 @@ tests/
   test_lenguaje_c.py   que C responda lo mismo que Python y que se emparejen bien
   test_contraste_y_ruido.py  el bootstrap, las fórmulas y el resumen de las repeticiones
   test_aproximacion.py el oráculo contra fuerza bruta, el error relativo y la corroboración de las exactas
+  test_escenarios.py   que cada medición se empareje con su oficial y que se rechace otra instancia o respuesta
 resultados/
   dificil/             números de 1 a 2^n: tiempos.csv, resumen, significancia, aciertos,
                        recursos.csv, ruido.csv, tablas .tex y gráficas
@@ -77,7 +82,7 @@ Los comandos usan CPython 3.14.4, como en el experimento. Para Python 3.10 o 3.1
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-exactas.txt     # las mismas versiones del informe
-.venv/bin/python -m pytest                            # las 318 pruebas
+.venv/bin/python -m pytest                            # las 330 pruebas
 .venv/bin/python -m proyecto.experimento --analizar   # rehace estadística, tablas y gráficas desde los CSV
 .venv/bin/python -m proyecto.recursos --analizar      # lo mismo para memoria y operaciones
 .venv/bin/python -m proyecto.ruido --analizar         # y para las repeticiones
@@ -109,14 +114,38 @@ git ignora:
 .venv/bin/python -m proyecto.medir --tamanos 8 12 16 --maximo '2^n' --tope "fuerza bruta=16" --por-tamano 50
 ```
 
-La suma de los tiempos medidos del experimento principal es de 9,3 minutos; el resto de la duración es
-generación de instancias, escritura del CSV y, en la medición del informe, una suspensión del equipo
-(`perf_counter` no cuenta el tiempo de sueño). Cada instancia se regenera sola desde la semilla que
+La suma de los tiempos medidos del experimento principal es de 4,6 minutos (3,5 en difícil y 1,1 en
+fácil), casi toda la duración de la corrida del 4-dic, que se hizo sin suspensiones ni otras
+aplicaciones abiertas (`resultados/condiciones.txt`). Cada instancia se regenera sola desde la semilla que
 guarda su fila del CSV:
 
 ```bash
 .venv/bin/python -c "from proyecto.instancias import instancia_desde_semilla as d; from proyecto.medir import generador_con_maximo as g; print(d(g('2^n'), 6, 511616025))"
 ```
+
+## Medir en otras condiciones
+
+El experimento principal se puede repetir en otra situación sin tocar los datos del informe. Cada
+escenario queda en `resultados/escenarios/<nombre>/`, con la misma estructura que `resultados/`:
+
+```bash
+./correr_experimento.sh --escenario con-carga   # este Mac con aplicaciones abiertas; registra condiciones.txt
+```
+
+Para Google Colab, sube `colab/medir_en_colab.ipynb` y, cuando lo pida, el ZIP de la entrega. El
+cuaderno corre las pruebas, mide en `resultados/escenarios/colab/` y descarga `escenario-colab.zip`,
+que se descomprime en `resultados/escenarios/`. Después, para compararlos con la corrida oficial
+(sin volver a medir; las instancias son las mismas porque salen de las mismas semillas):
+
+```bash
+.venv/bin/python -m proyecto.escenarios
+```
+
+Comprueba que cada escenario tenga las mismas instancias y las mismas respuestas que la corrida
+oficial y escribe en `resultados/escenarios/` `comparacion.csv` (por escenario, familia, n y
+estrategia: medianas, cociente por instancia escenario/oficial con sus cuartiles, porcentaje de
+instancias más lentas y coeficiente de variación de cada corrida), `tabla_escenarios.tex`,
+`tabla_maquinas.tex` y `graficas/escenarios.pdf`.
 
 ## Para añadir una estrategia
 

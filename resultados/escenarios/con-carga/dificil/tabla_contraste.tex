@@ -1,0 +1,18 @@
+\addfontfeatures{Numbers={Lining,Monospaced}}
+\begin{tabular}{l rlr rlr rlr rlr}
+\toprule
+ & \multicolumn{3}{c}{fuerza bruta} & \multicolumn{3}{c}{programación dinámica} & \multicolumn{3}{c}{backtracking} & \multicolumn{3}{c}{Karmarkar-Karp} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+de $n$ a $n'$ & medido & \textcolor{gris}{\scriptsize IC 95\,\%} & $n \cdot 2^n$ & medido & \textcolor{gris}{\scriptsize IC 95\,\%} & $n \cdot S$ & medido & \textcolor{gris}{\scriptsize IC 95\,\%} & cota $2^n$ & medido & \textcolor{gris}{\scriptsize IC 95\,\%} & $n \log n$ \\
+\midrule
+6 $\to$ 8 & 3{,}74 & \textcolor{gris}{\scriptsize 3{,}70--3{,}77} & 5{,}33 & 6{,}01 & \textcolor{gris}{\scriptsize 5{,}88--6{,}12} & 6{,}93 & 1{,}49 & \textcolor{gris}{\scriptsize 1{,}45--1{,}55} & 4 & 1{,}21\phantom{0} & \textcolor{gris}{\scriptsize 1{,}18--1{,}23} & 1{,}55 \\
+8 $\to$ 10 & 4{,}23 & \textcolor{gris}{\scriptsize 4{,}21--4{,}25} & 5\phantom{{,}00} & 6{,}80 & \textcolor{gris}{\scriptsize 6{,}66--7{,}00} & 6{,}37 & 1{,}85 & \textcolor{gris}{\scriptsize 1{,}78--1{,}92} & 4 & 1{,}25\phantom{0} & \textcolor{gris}{\scriptsize 1{,}22--1{,}27} & 1{,}38 \\
+10 $\to$ 12 & 4{,}14 & \textcolor{gris}{\scriptsize 4{,}12--4{,}15} & 4{,}80 & 5{,}80 & \textcolor{gris}{\scriptsize 5{,}67--5{,}92} & 5{,}66 & 2{,}31 & \textcolor{gris}{\scriptsize 2{,}22--2{,}41} & 4 & 1{,}16\phantom{0} & \textcolor{gris}{\scriptsize 1{,}14--1{,}18} & 1{,}30 \\
+12 $\to$ 14 & 4{,}26 & \textcolor{gris}{\scriptsize 4{,}25--4{,}27} & 4{,}67 & 5{,}48 & \textcolor{gris}{\scriptsize 5{,}39--5{,}57} & 5{,}47 & 2{,}67 & \textcolor{gris}{\scriptsize 2{,}55--2{,}81} & 4 & 1{,}30\phantom{0} & \textcolor{gris}{\scriptsize 1{,}23--1{,}37} & 1{,}24 \\
+14 $\to$ 16 & 4{,}27 & \textcolor{gris}{\scriptsize 4{,}27--4{,}28} & 4{,}57 & 5{,}33 & \textcolor{gris}{\scriptsize 5{,}22--5{,}40} & 5{,}20 & 3{,}13 & \textcolor{gris}{\scriptsize 2{,}96--3{,}27} & 4 & 1{,}39\phantom{0} & \textcolor{gris}{\scriptsize 1{,}32--1{,}47} & 1{,}20 \\
+16 $\to$ 18 & 4{,}26 & \textcolor{gris}{\scriptsize 4{,}25--4{,}27} & 4{,}50 &  &  &  & 3{,}37 & \textcolor{gris}{\scriptsize 3{,}19--3{,}57} & 4 & 0{,}955 & \textcolor{gris}{\scriptsize 0{,}897--0{,}993} & 1{,}17 \\
+18 $\to$ 20 &  &  &  &  &  &  & 3{,}37 & \textcolor{gris}{\scriptsize 3{,}17--3{,}56} & 4 & 0{,}858 & \textcolor{gris}{\scriptsize 0{,}826--0{,}910} & 1{,}15 \\
+20 $\to$ 22 &  &  &  &  &  &  & 3{,}50 & \textcolor{gris}{\scriptsize 3{,}33--3{,}72} & 4 & 1{,}11\phantom{0} & \textcolor{gris}{\scriptsize 1{,}09--1{,}12} & 1{,}13 \\
+22 $\to$ 24 &  &  &  &  &  &  & 3{,}50 & \textcolor{gris}{\scriptsize 3{,}31--3{,}65} & 4 & 1{,}19\phantom{0} & \textcolor{gris}{\scriptsize 1{,}15--1{,}24} & 1{,}12 \\
+\bottomrule
+\end{tabular}

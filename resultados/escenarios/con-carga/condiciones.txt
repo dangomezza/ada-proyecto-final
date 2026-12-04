@@ -1,0 +1,39 @@
+Escenario: con-carga
+Inicio: 2026-12-04 16:09:43
+Código: commit 250d5e2
+Condiciones que fallaron al empezar: 4 (en un escenario no se exigen)
+Carga: 16:09  up 20 mins, 1 user, load averages: 1.80 2.96 3.87
+Now drawing from 'Battery Power'
+ lowpowermode         1
+Aplicaciones abiertas: Claude,YouTube_Music,‎WhatsApp,ChatGPT,Finder
+Procesos con más CPU:
+ 96.1 duetexpertd
+ 19.2 claude
+ 18.7 Claude
+ 15.9 WindowServer
+ 12.9 Claude Helper (Renderer)
+  4.3 Claude Helper
+  3.1 Google Chrome Helper (Aperitif Renderer)
+  2.6 zsh
+  1.6 zsh
+  1.5 coreaudiod
+  1.4 com.apple.DriverKit-AppleBCMWLAN
+  1.1 notifyd
+
+Fin: 2026-12-04 16:19:45
+Carga: 16:19  up 30 mins, 1 user, load averages: 6.10 3.81 3.75
+Aplicaciones abiertas: Claude,ChatGPT,YouTube_Music,‎WhatsApp,Finder
+Procesos con más CPU:
+ 19.6 Google Chrome Helper (Aperitif Renderer)
+ 15.9 Google Chrome Helper (Aperitif GPU)
+ 11.2 node
+ 10.9 WindowServer
+  5.3 Google Chrome
+  4.6 spotlightknowledged.updater
+  3.7 codex
+  2.7 mds
+  2.6 Claude Helper (Renderer)
+  2.3 Claude Helper
+  2.3 Google Chrome Helper (Aperitif Renderer)
+  2.2 mds_stores
+Sueños de la máquina desde el inicio (vacío = ninguno):
