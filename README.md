@@ -67,7 +67,7 @@ requirements-exactas.txt  las versiones exactas con que se midió (pip freeze)
 ```
 
 Las pruebas siguen la estructura de los cuadernos de morral y subasta del curso.
-Cada estrategia documenta el parámetro y el resultado de su función. El anexo B del
+Cada estrategia documenta el parámetro y el resultado de su función. El anexo G del
 informe muestra el mismo código con sus comentarios y omite los docstrings.
 
 La entrada es una tupla de enteros positivos. `solucion` contiene las posiciones del primer lado en orden
