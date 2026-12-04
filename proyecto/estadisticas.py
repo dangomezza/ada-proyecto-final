@@ -40,12 +40,21 @@ COLUMNAS_ACIERTOS = ["n", "instancias", "con_particion", "la_encontro", "porcent
 
 
 def leer_tiempos(ruta):
-    """Lee el CSV de medir.py. Retorna una lista de dict con n (int) y tiempo_ms (float)."""
+    """
+    Lee el CSV de medir.py. Retorna una lista de dict con n (int), tiempo_ms
+    (float) y, si la trae, semilla (int).
+
+    La semilla tiene que volver como entero: random.Random("123") y
+    random.Random(123) dan secuencias distintas, así que con el texto se
+    regenerarían otras instancias.
+    """
     with Path(ruta).open(newline="", encoding="utf-8") as archivo:
         filas = list(csv.DictReader(archivo))
     for fila in filas:
         fila["n"] = int(fila["n"])
         fila["tiempo_ms"] = float(fila["tiempo_ms"])
+        if fila.get("semilla") not in (None, ""):
+            fila["semilla"] = int(fila["semilla"])
     return filas
 
 

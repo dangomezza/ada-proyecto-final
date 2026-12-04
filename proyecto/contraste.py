@@ -75,13 +75,14 @@ def casillas_por_tamano(filas, maximo):
     Mediana de n·(S/2 + 1) entre las instancias de cada tamaño.
 
     Regenera cada instancia desde su semilla (una vez por instancia, no por
-    estrategia) y suma sus números.
+    estrategia) y suma sus números. La semilla se pasa a int aunque llegue
+    como texto: random.Random("123") no genera lo mismo que random.Random(123).
     """
     generador = generador_con_maximo(maximo)
     vistas = {}
     for f in filas:
         if f["instancia"] not in vistas:
-            instancia = instancia_desde_semilla(generador, f["n"], f["semilla"])
+            instancia = instancia_desde_semilla(generador, f["n"], int(f["semilla"]))
             vistas[f["instancia"]] = (f["n"], f["n"] * (sum(instancia) // 2 + 1))
     por_n = defaultdict(list)
     for n, casillas in vistas.values():
