@@ -1,0 +1,49 @@
+\addfontfeatures{Numbers={Lining,Monospaced}}
+\begin{tabular}{rl rr r}
+\toprule
+$n$ & estrategia & Python (ms) & C (ms) & Python / C \\
+\midrule
+6 & fuerza bruta & 0{,}0120\phantom{0} & 0{,}000147\phantom{0} & 80{,}9 \\
+ & programación dinámica & 0{,}0115\phantom{0} & 0{,}000346\phantom{0} & 34{,}9 \\
+ & backtracking & 0{,}00233 & 0{,}0000395 & 58{,}1 \\
+ & Karmarkar-Karp & 0{,}00233 & 0{,}0000755 & 31{,}2 \\
+\addlinespace[2pt]
+8 & fuerza bruta & 0{,}0455\phantom{0} & 0{,}000625\phantom{0} & 73{,}5 \\
+ & programación dinámica & 0{,}0715\phantom{0} & 0{,}00203\phantom{00} & 35{,}3 \\
+ & backtracking & 0{,}00371 & 0{,}0000625 & 60{,}2 \\
+ & Karmarkar-Karp & 0{,}00292 & 0{,}000121\phantom{0} & 24{,}4 \\
+\addlinespace[2pt]
+10 & fuerza bruta & 0{,}194\phantom{00} & 0{,}00265\phantom{00} & 74{,}2 \\
+ & programación dinámica & 0{,}489\phantom{00} & 0{,}0133\phantom{000} & 36{,}7 \\
+ & backtracking & 0{,}00754 & 0{,}000123\phantom{0} & 60{,}5 \\
+ & Karmarkar-Karp & 0{,}00367 & 0{,}000190\phantom{0} & 19{,}4 \\
+\addlinespace[2pt]
+12 & fuerza bruta & 0{,}802\phantom{00} & 0{,}0113\phantom{000} & 71{,}6 \\
+ & programación dinámica & 2{,}81\phantom{000} & 0{,}0784\phantom{000} & 35{,}8 \\
+ & backtracking & 0{,}0192\phantom{0} & 0{,}000317\phantom{0} & 60{,}3 \\
+ & Karmarkar-Karp & 0{,}00429 & 0{,}000263\phantom{0} & 16{,}3 \\
+\addlinespace[2pt]
+14 & fuerza bruta & 3{,}40\phantom{000} & 0{,}0492\phantom{000} & 69{,}6 \\
+ & programación dinámica & 15{,}5\phantom{0000} & 0{,}403\phantom{0000} & 38{,}2 \\
+ & backtracking & 0{,}0538\phantom{0} & 0{,}000907\phantom{0} & 59{,}0 \\
+ & Karmarkar-Karp & 0{,}00500 & 0{,}000337\phantom{0} & 14{,}9 \\
+\addlinespace[2pt]
+16 & fuerza bruta & 14{,}5\phantom{0000} & 0{,}208\phantom{0000} & 69{,}8 \\
+ & programación dinámica & 80{,}7\phantom{0000} & 2{,}06\phantom{00000} & 39{,}5 \\
+ & backtracking & 0{,}169\phantom{00} & 0{,}00283\phantom{00} & 59{,}8 \\
+ & Karmarkar-Karp & 0{,}00654 & 0{,}000412\phantom{0} & 15{,}7 \\
+\addlinespace[2pt]
+18 & fuerza bruta & 61{,}6\phantom{0000} & 0{,}879\phantom{0000} & 70{,}3 \\
+ & backtracking & 0{,}585\phantom{00} & 0{,}0112\phantom{000} & 53{,}1 \\
+ & Karmarkar-Karp & 0{,}00629 & 0{,}000495\phantom{0} & 12{,}7 \\
+\addlinespace[2pt]
+20 & backtracking & 1{,}97\phantom{000} & 0{,}0497\phantom{000} & 40{,}7 \\
+ & Karmarkar-Karp & 0{,}00683 & 0{,}000579\phantom{0} & 11{,}9 \\
+\addlinespace[2pt]
+22 & backtracking & 6{,}91\phantom{000} & 0{,}156\phantom{0000} & 44{,}9 \\
+ & Karmarkar-Karp & 0{,}00754 & 0{,}000665\phantom{0} & 11{,}4 \\
+\addlinespace[2pt]
+24 & backtracking & 24{,}3\phantom{0000} & 0{,}502\phantom{0000} & 48{,}4 \\
+ & Karmarkar-Karp & 0{,}00829 & 0{,}000751\phantom{0} & 11{,}1 \\
+\bottomrule
+\end{tabular}

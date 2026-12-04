@@ -1,0 +1,32 @@
+Inicio: 2026-12-04 15:57:09
+Código: commit ccad91a
+Condiciones que fallaron al empezar: 0
+Carga: 15:57  up 7 mins, 2 users, load averages: 3.33 8.25 5.95
+Now drawing from 'AC Power'
+ lowpowermode         0
+Aplicaciones abiertas (sin Finder, Terminal ni Claude): 
+Procesos con más CPU:
+  7.2 WindowServer
+  4.9 nsurlsessiond
+  4.5 Terminal
+  3.9 zsh
+  3.9 com.apple.DriverKit-AppleBCMWLAN
+  3.7 fseventsd
+  3.6 appstoreagent
+  3.1 mds
+
+Fin: 2026-12-04 16:03:48
+Carga: 16:03  up 14 mins, 2 users, load averages: 1.27 3.30 4.31
+Now drawing from 'AC Power'
+ lowpowermode         0
+Aplicaciones abiertas (sin Finder, Terminal ni Claude): 
+Procesos con más CPU:
+ 18.3 mdworker_shared
+ 17.4 mds_stores
+  9.4 mdworker_shared
+  4.6 CGPDFService
+  3.7 launchd
+  1.3 mds
+  1.1 opendirectoryd
+  0.7 WindowServer
+Sueños de la máquina desde el inicio (vacío = ninguno):

@@ -1,16 +1,30 @@
 {
-  "inicio": "2026-12-01T13:41:01",
-  "fin": "2026-12-01T13:43:16",
+  "inicio": "2026-12-04T16:00:55",
+  "fin": "2026-12-04T16:02:04",
   "maquina": {
     "plataforma": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
-    "procesador": "arm",
+    "procesador": "Apple M5",
+    "arquitectura": "arm64",
     "nucleos": 10,
+    "memoria_gb": 16.0,
     "python": "3.14.4",
-    "implementacion": "CPython"
+    "implementacion": "CPython",
+    "compilador": "Clang 21.0.0 (clang-2100.0.123.102)",
+    "librerias": {
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "pytest": "9.2.0"
+    }
   },
   "instrumento": "proyecto.timer.Timer (forma start/stop, time.perf_counter), en ms",
   "repeticiones": 1,
   "filas": 25000,
+  "orden": {
+    "aleatorio": true,
+    "semilla": 20261205,
+    "como": "instancias barajadas entre todos los tamaños; dentro de cada instancia, estrategias seguidas en orden barajado",
+    "csv": "filas en el orden del lote y del registro; la columna «orden» da la posición de cada llamado en la secuencia real de medición"
+  },
   "estrategias": [
     {
       "nombre": "fuerza bruta",
@@ -34,7 +48,7 @@
       "exacta": true
     },
     {
-      "nombre": "voraz LPT",
+      "nombre": "Karmarkar-Karp",
       "tiempo": "O(n log n)",
       "espacio": "O(n)",
       "n_max": null,
@@ -56,21 +70,10 @@
     ],
     "por_tamano": 1000,
     "semilla": 2027,
+    "semilla_orden": 20261205,
     "topes": {
       "fuerza bruta": 20
     },
     "familia": "facil"
-  },
-  "maquina_completada": {
-    "nota": "Añadido el 1-dic-2026, después de la medición, porque el medidor de entonces guardaba 'procesador': 'arm' y no las versiones de las librerías. Se tomó en la misma máquina y con el mismo .venv, que no cambió desde el 24-nov-2026. Lo demás de este archivo es lo que escribió la medición.",
-    "procesador": "Apple M5",
-    "arquitectura": "arm64",
-    "memoria_gb": 16.0,
-    "compilador": "Clang 21.0.0 (clang-2100.0.123.102)",
-    "librerias": {
-      "matplotlib": "3.11.2",
-      "numpy": "2.5.5",
-      "pytest": "9.2.0"
-    }
   }
 }

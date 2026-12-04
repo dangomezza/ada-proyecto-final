@@ -1,118 +1,118 @@
 n,estrategia,anterior,mediciones,mediana_ms
-6,backtracking,fuerza bruta,63,0.002917
-6,backtracking,ninguna,76,0.002875
-6,backtracking,programación dinámica,75,0.003
-6,backtracking,voraz LPT,86,0.00275
-6,fuerza bruta,backtracking,74,0.0214585
-6,fuerza bruta,ninguna,66,0.021229
-6,fuerza bruta,programación dinámica,92,0.021542
-6,fuerza bruta,voraz LPT,68,0.0213955
-6,programación dinámica,backtracking,77,0.017916
-6,programación dinámica,fuerza bruta,77,0.018042
-6,programación dinámica,ninguna,70,0.017791500000000002
-6,programación dinámica,voraz LPT,76,0.0183335
-6,voraz LPT,backtracking,63,0.001291
-6,voraz LPT,fuerza bruta,84,0.00125
-6,voraz LPT,ninguna,88,0.00125
-6,voraz LPT,programación dinámica,65,0.001333
-8,backtracking,fuerza bruta,66,0.005833
-8,backtracking,ninguna,91,0.005459
-8,backtracking,programación dinámica,67,0.005583
-8,backtracking,voraz LPT,76,0.0053545
-8,fuerza bruta,backtracking,66,0.08806249999999999
-8,fuerza bruta,ninguna,83,0.087084
-8,fuerza bruta,programación dinámica,82,0.0881875
-8,fuerza bruta,voraz LPT,69,0.088
-8,programación dinámica,backtracking,66,0.1137915
-8,programación dinámica,fuerza bruta,89,0.116708
-8,programación dinámica,ninguna,73,0.111375
-8,programación dinámica,voraz LPT,72,0.1127085
-8,voraz LPT,backtracking,87,0.001542
-8,voraz LPT,fuerza bruta,72,0.0016045
-8,voraz LPT,ninguna,53,0.001541
-8,voraz LPT,programación dinámica,88,0.001625
-10,backtracking,fuerza bruta,87,0.013167
-10,backtracking,ninguna,67,0.012917
-10,backtracking,programación dinámica,70,0.012916500000000001
-10,backtracking,voraz LPT,76,0.012479500000000001
-10,fuerza bruta,backtracking,54,0.380667
-10,fuerza bruta,ninguna,81,0.381
-10,fuerza bruta,programación dinámica,96,0.380604
-10,fuerza bruta,voraz LPT,69,0.379334
-10,programación dinámica,backtracking,81,1.027292
-10,programación dinámica,fuerza bruta,61,0.963792
-10,programación dinámica,ninguna,80,1.0090415
-10,programación dinámica,voraz LPT,78,0.971625
-10,voraz LPT,backtracking,72,0.001875
-10,voraz LPT,fuerza bruta,86,0.0019165
-10,voraz LPT,ninguna,72,0.0018544999999999998
-10,voraz LPT,programación dinámica,70,0.001958
-12,backtracking,fuerza bruta,79,0.036666
-12,backtracking,ninguna,75,0.037208
-12,backtracking,programación dinámica,83,0.036958
-12,backtracking,voraz LPT,63,0.036542
-12,fuerza bruta,backtracking,82,1.576938
-12,fuerza bruta,ninguna,61,1.575666
-12,fuerza bruta,programación dinámica,75,1.570041
-12,fuerza bruta,voraz LPT,82,1.5753545
-12,programación dinámica,backtracking,73,5.391958
-12,programación dinámica,fuerza bruta,73,5.563125
-12,programación dinámica,ninguna,89,5.586541
-12,programación dinámica,voraz LPT,65,5.377625
-12,voraz LPT,backtracking,73,0.002166
-12,voraz LPT,fuerza bruta,73,0.002208
-12,voraz LPT,ninguna,75,0.002083
-12,voraz LPT,programación dinámica,79,0.00225
-14,backtracking,fuerza bruta,73,0.119625
-14,backtracking,ninguna,90,0.119229
-14,backtracking,programación dinámica,68,0.12479199999999999
-14,backtracking,voraz LPT,69,0.119875
-14,fuerza bruta,backtracking,70,6.734209
-14,fuerza bruta,ninguna,66,6.721437
-14,fuerza bruta,programación dinámica,80,6.725167
-14,fuerza bruta,voraz LPT,84,6.7204999999999995
-14,programación dinámica,backtracking,74,30.4308955
-14,programación dinámica,fuerza bruta,82,30.566938
-14,programación dinámica,ninguna,64,31.5429795
-14,programación dinámica,voraz LPT,80,31.1649165
-14,voraz LPT,backtracking,84,0.002542
-14,voraz LPT,fuerza bruta,64,0.002771
-14,voraz LPT,ninguna,80,0.002542
-14,voraz LPT,programación dinámica,72,0.002875
-16,backtracking,fuerza bruta,81,0.371792
-16,backtracking,ninguna,73,0.395625
-16,backtracking,programación dinámica,78,0.3907295
-16,backtracking,voraz LPT,68,0.35925
-16,fuerza bruta,backtracking,62,28.742645500000002
-16,fuerza bruta,ninguna,78,28.684458499999998
-16,fuerza bruta,programación dinámica,79,28.638292
-16,fuerza bruta,voraz LPT,81,28.678917
-16,programación dinámica,backtracking,88,171.415729
-16,programación dinámica,fuerza bruta,74,171.508625
-16,programación dinámica,ninguna,62,171.6914375
-16,programación dinámica,voraz LPT,76,173.2955
-16,voraz LPT,backtracking,79,0.005334
-16,voraz LPT,fuerza bruta,68,0.0085
-16,voraz LPT,ninguna,87,0.005459
-16,voraz LPT,programación dinámica,66,0.011375
-18,backtracking,fuerza bruta,97,0.999583
-18,backtracking,ninguna,105,0.988916
-18,backtracking,voraz LPT,98,1.021083
-18,fuerza bruta,backtracking,108,122.307896
-18,fuerza bruta,ninguna,95,121.986083
-18,fuerza bruta,voraz LPT,97,122.054917
-18,voraz LPT,backtracking,102,0.005375
-18,voraz LPT,fuerza bruta,98,0.0100625
-18,voraz LPT,ninguna,100,0.0044375000000000005
-20,backtracking,ninguna,162,4.322458
-20,backtracking,voraz LPT,138,4.1283335
-20,voraz LPT,backtracking,162,0.0032294999999999997
-20,voraz LPT,ninguna,138,0.003125
-22,backtracking,ninguna,158,13.191125
-22,backtracking,voraz LPT,142,13.991937499999999
-22,voraz LPT,backtracking,158,0.004021
-22,voraz LPT,ninguna,142,0.003625
-24,backtracking,ninguna,164,47.101333499999996
-24,backtracking,voraz LPT,136,49.967124999999996
-24,voraz LPT,backtracking,164,0.0115835
-24,voraz LPT,ninguna,136,0.00625
+6,Karmarkar-Karp,backtracking,63,0.001667
+6,Karmarkar-Karp,fuerza bruta,84,0.0016665
+6,Karmarkar-Karp,primera de la ronda,88,0.001625
+6,Karmarkar-Karp,programación dinámica,65,0.001708
+6,backtracking,Karmarkar-Karp,86,0.001458
+6,backtracking,fuerza bruta,63,0.0015
+6,backtracking,primera de la ronda,76,0.0015
+6,backtracking,programación dinámica,75,0.001541
+6,fuerza bruta,Karmarkar-Karp,68,0.010958
+6,fuerza bruta,backtracking,74,0.0110415
+6,fuerza bruta,primera de la ronda,66,0.010917
+6,fuerza bruta,programación dinámica,92,0.011042
+6,programación dinámica,Karmarkar-Karp,76,0.009521
+6,programación dinámica,backtracking,77,0.009208
+6,programación dinámica,fuerza bruta,77,0.009416
+6,programación dinámica,primera de la ronda,70,0.009229000000000001
+8,Karmarkar-Karp,backtracking,87,0.002292
+8,Karmarkar-Karp,fuerza bruta,72,0.002334
+8,Karmarkar-Karp,primera de la ronda,53,0.002292
+8,Karmarkar-Karp,programación dinámica,88,0.002333
+8,backtracking,Karmarkar-Karp,76,0.002792
+8,backtracking,fuerza bruta,66,0.003
+8,backtracking,primera de la ronda,91,0.002834
+8,backtracking,programación dinámica,67,0.003
+8,fuerza bruta,Karmarkar-Karp,69,0.044833
+8,fuerza bruta,backtracking,66,0.044521
+8,fuerza bruta,primera de la ronda,83,0.044458
+8,fuerza bruta,programación dinámica,82,0.0448125
+8,programación dinámica,Karmarkar-Karp,72,0.0579795
+8,programación dinámica,backtracking,66,0.059167
+8,programación dinámica,fuerza bruta,89,0.059625
+8,programación dinámica,primera de la ronda,73,0.057167
+10,Karmarkar-Karp,backtracking,72,0.003125
+10,Karmarkar-Karp,fuerza bruta,86,0.003166
+10,Karmarkar-Karp,primera de la ronda,72,0.003042
+10,Karmarkar-Karp,programación dinámica,70,0.003084
+10,backtracking,Karmarkar-Karp,76,0.006771
+10,backtracking,fuerza bruta,87,0.0065
+10,backtracking,primera de la ronda,67,0.006708
+10,backtracking,programación dinámica,70,0.0065415000000000004
+10,fuerza bruta,Karmarkar-Karp,69,0.194375
+10,fuerza bruta,backtracking,54,0.1930625
+10,fuerza bruta,primera de la ronda,81,0.193958
+10,fuerza bruta,programación dinámica,96,0.194458
+10,programación dinámica,Karmarkar-Karp,78,0.49
+10,programación dinámica,backtracking,81,0.521208
+10,programación dinámica,fuerza bruta,61,0.489375
+10,programación dinámica,primera de la ronda,80,0.5035
+12,Karmarkar-Karp,backtracking,73,0.004125
+12,Karmarkar-Karp,fuerza bruta,73,0.004041
+12,Karmarkar-Karp,primera de la ronda,75,0.003791
+12,Karmarkar-Karp,programación dinámica,79,0.004042
+12,backtracking,Karmarkar-Karp,63,0.018708
+12,backtracking,fuerza bruta,79,0.018875
+12,backtracking,primera de la ronda,75,0.019042
+12,backtracking,programación dinámica,83,0.019
+12,fuerza bruta,Karmarkar-Karp,82,0.797917
+12,fuerza bruta,backtracking,82,0.7968335
+12,fuerza bruta,primera de la ronda,61,0.796042
+12,fuerza bruta,programación dinámica,75,0.79725
+12,programación dinámica,Karmarkar-Karp,65,2.754167
+12,programación dinámica,backtracking,73,2.740542
+12,programación dinámica,fuerza bruta,73,2.837042
+12,programación dinámica,primera de la ronda,89,2.848167
+14,Karmarkar-Karp,backtracking,84,0.004791
+14,Karmarkar-Karp,fuerza bruta,64,0.00475
+14,Karmarkar-Karp,primera de la ronda,80,0.004625
+14,Karmarkar-Karp,programación dinámica,72,0.004875
+14,backtracking,Karmarkar-Karp,69,0.058708
+14,backtracking,fuerza bruta,73,0.06025
+14,backtracking,primera de la ronda,90,0.0587295
+14,backtracking,programación dinámica,68,0.060521
+14,fuerza bruta,Karmarkar-Karp,84,3.403125
+14,fuerza bruta,backtracking,70,3.405688
+14,fuerza bruta,primera de la ronda,66,3.40625
+14,fuerza bruta,programación dinámica,80,3.410333
+14,programación dinámica,Karmarkar-Karp,80,15.729125
+14,programación dinámica,backtracking,74,15.428583499999998
+14,programación dinámica,fuerza bruta,82,15.5305415
+14,programación dinámica,primera de la ronda,64,16.1024375
+16,Karmarkar-Karp,backtracking,79,0.00675
+16,Karmarkar-Karp,fuerza bruta,68,0.006687
+16,Karmarkar-Karp,primera de la ronda,87,0.006375
+16,Karmarkar-Karp,programación dinámica,66,0.0080205
+16,backtracking,Karmarkar-Karp,68,0.1775835
+16,backtracking,fuerza bruta,81,0.180375
+16,backtracking,primera de la ronda,73,0.189875
+16,backtracking,programación dinámica,78,0.18377100000000002
+16,fuerza bruta,Karmarkar-Karp,81,14.561584
+16,fuerza bruta,backtracking,62,14.536666499999999
+16,fuerza bruta,primera de la ronda,78,14.5780835
+16,fuerza bruta,programación dinámica,79,14.548417
+16,programación dinámica,Karmarkar-Karp,76,83.80589549999999
+16,programación dinámica,backtracking,88,82.997
+16,programación dinámica,fuerza bruta,74,84.40875
+16,programación dinámica,primera de la ronda,62,83.778042
+18,Karmarkar-Karp,backtracking,102,0.006
+18,Karmarkar-Karp,fuerza bruta,98,0.006125
+18,Karmarkar-Karp,primera de la ronda,100,0.005875
+18,backtracking,Karmarkar-Karp,98,0.500834
+18,backtracking,fuerza bruta,97,0.493875
+18,backtracking,primera de la ronda,105,0.487
+18,fuerza bruta,Karmarkar-Karp,97,61.940584
+18,fuerza bruta,backtracking,108,61.927188
+18,fuerza bruta,primera de la ronda,95,61.92175
+20,Karmarkar-Karp,backtracking,162,0.00625
+20,Karmarkar-Karp,primera de la ronda,138,0.006125
+20,backtracking,Karmarkar-Karp,138,1.9780625
+20,backtracking,primera de la ronda,162,2.1746455
+22,Karmarkar-Karp,backtracking,158,0.007125
+22,Karmarkar-Karp,primera de la ronda,142,0.006875
+22,backtracking,Karmarkar-Karp,142,7.0595835000000005
+22,backtracking,primera de la ronda,158,6.70725
+24,Karmarkar-Karp,backtracking,164,0.007875
+24,Karmarkar-Karp,primera de la ronda,136,0.007666
+24,backtracking,Karmarkar-Karp,136,24.481666500000003
+24,backtracking,primera de la ronda,164,23.441896

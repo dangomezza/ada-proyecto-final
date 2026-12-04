@@ -1,0 +1,49 @@
+\addfontfeatures{Numbers={Lining,Monospaced}}
+\begin{tabular}{rl rrrrr r}
+\toprule
+$n$ & estrategia & rango & $Q_1$ & $Q_3$ & $Q_3-Q_1$ & desviación & CV \\
+\midrule
+6 & fuerza bruta & 0{,}0812\phantom{0} & 0{,}0111\phantom{0} & 0{,}0124\phantom{0} & 0{,}00130\phantom{0} & 0{,}00420\phantom{0} & 40{,}4\,\% \\
+ & programación dinámica & 0{,}0181\phantom{0} & 0{,}00975 & 0{,}0133\phantom{0} & 0{,}00358\phantom{0} & 0{,}00254\phantom{0} & 21{,}9\,\% \\
+ & backtracking & 0{,}0130\phantom{0} & 0{,}00204 & 0{,}00263 & 0{,}000583 & 0{,}000844 & 34{,}6\,\% \\
+ & Karmarkar-Karp & 0{,}00721 & 0{,}00221 & 0{,}00254 & 0{,}000334 & 0{,}000495 & 20{,}2\,\% \\
+\addlinespace[2pt]
+8 & fuerza bruta & 0{,}0642\phantom{0} & 0{,}0446\phantom{0} & 0{,}0461\phantom{0} & 0{,}00154\phantom{0} & 0{,}0132\phantom{00} & 33{,}4\,\% \\
+ & programación dinámica & 0{,}0989\phantom{0} & 0{,}0617\phantom{0} & 0{,}0823\phantom{0} & 0{,}0205\phantom{00} & 0{,}0160\phantom{00} & 22{,}3\,\% \\
+ & backtracking & 0{,}0206\phantom{0} & 0{,}00313 & 0{,}00449 & 0{,}00136\phantom{0} & 0{,}00118\phantom{0} & 30{,}4\,\% \\
+ & Karmarkar-Karp & 0{,}00958 & 0{,}00279 & 0{,}00313 & 0{,}000333 & 0{,}000588 & 19{,}3\,\% \\
+\addlinespace[2pt]
+10 & fuerza bruta & 0{,}221\phantom{00} & 0{,}188\phantom{00} & 0{,}198\phantom{00} & 0{,}00947\phantom{0} & 0{,}0564\phantom{00} & 33{,}6\,\% \\
+ & programación dinámica & 0{,}518\phantom{00} & 0{,}425\phantom{00} & 0{,}550\phantom{00} & 0{,}126\phantom{000} & 0{,}0886\phantom{00} & 18{,}1\,\% \\
+ & backtracking & 0{,}0170\phantom{0} & 0{,}00596 & 0{,}00953 & 0{,}00357\phantom{0} & 0{,}00265\phantom{0} & 33{,}9\,\% \\
+ & Karmarkar-Karp & 0{,}0116\phantom{0} & 0{,}00350 & 0{,}00387 & 0{,}000375 & 0{,}000689 & 18{,}1\,\% \\
+\addlinespace[2pt]
+12 & fuerza bruta & 0{,}968\phantom{00} & 0{,}792\phantom{00} & 0{,}814\phantom{00} & 0{,}0218\phantom{00} & 0{,}205\phantom{000} & 28{,}4\,\% \\
+ & programación dinámica & 2{,}97\phantom{000} & 2{,}48\phantom{000} & 3{,}15\phantom{000} & 0{,}670\phantom{000} & 0{,}492\phantom{000} & 17{,}4\,\% \\
+ & backtracking & 0{,}0490\phantom{0} & 0{,}0145\phantom{0} & 0{,}0247\phantom{0} & 0{,}0102\phantom{00} & 0{,}00785\phantom{0} & 39{,}6\,\% \\
+ & Karmarkar-Karp & 0{,}00896 & 0{,}00408 & 0{,}00450 & 0{,}000416 & 0{,}000565 & 12{,}9\,\% \\
+\addlinespace[2pt]
+14 & fuerza bruta & 5{,}03\phantom{000} & 3{,}38\phantom{000} & 3{,}44\phantom{000} & 0{,}0648\phantom{00} & 0{,}913\phantom{000} & 30{,}1\,\% \\
+ & programación dinámica & 14{,}8\phantom{0000} & 13{,}9\phantom{0000} & 17{,}0\phantom{0000} & 3{,}14\phantom{0000} & 2{,}38\phantom{0000} & 15{,}3\,\% \\
+ & backtracking & 0{,}154\phantom{00} & 0{,}0384\phantom{0} & 0{,}0720\phantom{0} & 0{,}0336\phantom{00} & 0{,}0264\phantom{00} & 46{,}8\,\% \\
+ & Karmarkar-Karp & 0{,}0108\phantom{0} & 0{,}00475 & 0{,}00525 & 0{,}000500 & 0{,}000870 & 16{,}9\,\% \\
+\addlinespace[2pt]
+16 & fuerza bruta & 14{,}3\phantom{0000} & 14{,}4\phantom{0000} & 14{,}6\phantom{0000} & 0{,}215\phantom{000} & 3{,}84\phantom{0000} & 29{,}8\,\% \\
+ & programación dinámica & 79{,}8\phantom{0000} & 73{,}4\phantom{0000} & 89{,}6\phantom{0000} & 16{,}1\phantom{00000} & 11{,}9\phantom{00000} & 14{,}6\,\% \\
+ & backtracking & 0{,}569\phantom{00} & 0{,}118\phantom{00} & 0{,}234\phantom{00} & 0{,}117\phantom{000} & 0{,}0921\phantom{00} & 50{,}9\,\% \\
+ & Karmarkar-Karp & 0{,}0211\phantom{0} & 0{,}00550 & 0{,}00742 & 0{,}00192\phantom{0} & 0{,}00146\phantom{0} & 22{,}0\,\% \\
+\addlinespace[2pt]
+18 & fuerza bruta & 65{,}1\phantom{0000} & 61{,}3\phantom{0000} & 62{,}1\phantom{0000} & 0{,}821\phantom{000} & 16{,}3\phantom{00000} & 29{,}8\,\% \\
+ & backtracking & 2{,}03\phantom{000} & 0{,}398\phantom{00} & 0{,}828\phantom{00} & 0{,}430\phantom{000} & 0{,}326\phantom{000} & 52{,}0\,\% \\
+ & Karmarkar-Karp & 0{,}00983 & 0{,}00608 & 0{,}00654 & 0{,}000458 & 0{,}000776 & 12{,}1\,\% \\
+\addlinespace[2pt]
+20 & backtracking & 6{,}11\phantom{000} & 1{,}26\phantom{000} & 2{,}75\phantom{000} & 1{,}49\phantom{0000} & 1{,}11\phantom{0000} & 53{,}0\,\% \\
+ & Karmarkar-Karp & 0{,}0192\phantom{0} & 0{,}00662 & 0{,}00713 & 0{,}000500 & 0{,}00116\phantom{0} & 16{,}4\,\% \\
+\addlinespace[2pt]
+22 & backtracking & 26{,}6\phantom{0000} & 4{,}70\phantom{000} & 9{,}87\phantom{000} & 5{,}17\phantom{0000} & 3{,}98\phantom{0000} & 52{,}6\,\% \\
+ & Karmarkar-Karp & 0{,}0184\phantom{0} & 0{,}00729 & 0{,}00783 & 0{,}000543 & 0{,}000960 & 12{,}4\,\% \\
+\addlinespace[2pt]
+24 & backtracking & 85{,}3\phantom{0000} & 16{,}5\phantom{0000} & 33{,}9\phantom{0000} & 17{,}4\phantom{00000} & 13{,}4\phantom{00000} & 51{,}6\,\% \\
+ & Karmarkar-Karp & 0{,}0154\phantom{0} & 0{,}00804 & 0{,}00863 & 0{,}000583 & 0{,}00123\phantom{0} & 14{,}4\,\% \\
+\bottomrule
+\end{tabular}

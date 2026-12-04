@@ -1,0 +1,38 @@
+\addfontfeatures{Numbers={Lining,Monospaced}}
+\begin{tabular}{rl rr r}
+\toprule
+$n$ & estrategia & Python (ms) & C (ms) & Python / C \\
+\midrule
+5 & fuerza bruta & 0{,}00675 & 0{,}0000658 & 101\phantom{{,}00} \\
+ & programación dinámica & 0{,}109\phantom{00} & 0{,}00286\phantom{00} & 40{,}1\phantom{0} \\
+ & backtracking & 0{,}00187 & 0{,}0000263 & 72{,}2\phantom{0} \\
+ & Karmarkar-Karp & 0{,}00196 & 0{,}0000479 & 41{,}6\phantom{0} \\
+\addlinespace[2pt]
+10 & fuerza bruta & 0{,}195\phantom{00} & 0{,}00264\phantom{00} & 74{,}6\phantom{0} \\
+ & programación dinámica & 0{,}462\phantom{00} & 0{,}0126\phantom{000} & 36{,}4\phantom{0} \\
+ & backtracking & 0{,}00746 & 0{,}000122\phantom{0} & 60{,}4\phantom{0} \\
+ & Karmarkar-Karp & 0{,}00367 & 0{,}000191\phantom{0} & 19{,}4\phantom{0} \\
+\addlinespace[2pt]
+15 & fuerza bruta & 1{,}26\phantom{000} & 0{,}0140\phantom{000} & 90{,}1\phantom{0} \\
+ & programación dinámica & 1{,}04\phantom{000} & 0{,}0474\phantom{000} & 21{,}8\phantom{0} \\
+ & backtracking & 0{,}0156\phantom{0} & 0{,}000300\phantom{0} & 53{,}3\phantom{0} \\
+ & Karmarkar-Karp & 0{,}00529 & 0{,}000374\phantom{0} & 14{,}3\phantom{0} \\
+\addlinespace[2pt]
+20 & fuerza bruta & 17{,}1\phantom{0000} & 0{,}189\phantom{0000} & 91{,}3\phantom{0} \\
+ & programación dinámica & 1{,}69\phantom{000} & 0{,}0745\phantom{000} & 22{,}6\phantom{0} \\
+ & backtracking & 0{,}0137\phantom{0} & 0{,}000301\phantom{0} & 45{,}3\phantom{0} \\
+ & Karmarkar-Karp & 0{,}00717 & 0{,}000577\phantom{0} & 12{,}5\phantom{0} \\
+\addlinespace[2pt]
+25 & programación dinámica & 2{,}52\phantom{000} & 0{,}102\phantom{0000} & 24{,}7\phantom{0} \\
+ & backtracking & 0{,}0138\phantom{0} & 0{,}000349\phantom{0} & 39{,}6\phantom{0} \\
+ & Karmarkar-Karp & 0{,}00892 & 0{,}000797\phantom{0} & 11{,}2\phantom{0} \\
+\addlinespace[2pt]
+50 & programación dinámica & 8{,}78\phantom{000} & 0{,}259\phantom{0000} & 33{,}8\phantom{0} \\
+ & backtracking & 0{,}0156\phantom{0} & 0{,}000681\phantom{0} & 22{,}9\phantom{0} \\
+ & Karmarkar-Karp & 0{,}0184\phantom{0} & 0{,}00186\phantom{00} & 9{,}92 \\
+\addlinespace[2pt]
+100 & programación dinámica & 33{,}2\phantom{0000} & 0{,}797\phantom{0000} & 41{,}6\phantom{0} \\
+ & backtracking & 0{,}0234\phantom{0} & 0{,}00153\phantom{00} & 15{,}5\phantom{0} \\
+ & Karmarkar-Karp & 0{,}0412\phantom{0} & 0{,}00385\phantom{00} & 10{,}7\phantom{0} \\
+\bottomrule
+\end{tabular}

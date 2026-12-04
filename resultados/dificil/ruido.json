@@ -1,6 +1,6 @@
 {
-  "inicio": "2026-12-01T18:10:15",
-  "fin": "2026-12-01T18:12:25",
+  "inicio": "2026-12-04T16:02:11",
+  "fin": "2026-12-04T16:03:15",
   "maquina": {
     "plataforma": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
     "procesador": "Apple M5",
@@ -22,10 +22,10 @@
   "semilla_orden": 1209,
   "timer_vacio_ms": {
     "llamadas": 10000,
-    "mediana": 0.00012500095181167126,
-    "minimo": 8.299684850499034e-05,
-    "maximo": 0.001500004145782441,
-    "percentil_95": 0.00016600097296759486
+    "mediana": 8.299991804960882e-05,
+    "minimo": 0.0,
+    "maximo": 0.0005410000767369638,
+    "percentil_95": 8.400002116104588e-05
   },
   "filas": 9900
 }
