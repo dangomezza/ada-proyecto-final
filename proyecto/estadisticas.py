@@ -15,7 +15,7 @@ Escribe junto al CSV:
   las dos, la prueba de rangos con signo de Wilcoxon sobre las mismas
   instancias (pareadas) y, al lado, la prueba de signos, que solo cuenta
   cuántas veces fue más lenta cada una.
-- aciertos.csv: qué tanto acierta la voraz (la única no exacta).
+- aciertos.csv: qué tanto acierta Karmarkar-Karp (la única no exacta).
 
 También avisa si dos estrategias exactas dieron valores distintos en la misma
 instancia: eso es un error de implementación y hay que revisarlo antes de
@@ -226,7 +226,7 @@ def aciertos(filas, exactas, aproximada):
     Parámetros:
     filas (list[dict]): las del CSV.
     exactas (set[str]): las que dan la respuesta correcta.
-    aproximada (str): el nombre de la que se evalúa (la voraz).
+    aproximada (str): el nombre de la que se evalúa (Karmarkar-Karp).
 
     Retorna:
     list[dict] con las columnas de COLUMNAS_ACIERTOS. Solo cuenta las

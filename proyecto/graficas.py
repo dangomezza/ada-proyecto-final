@@ -55,7 +55,7 @@ ESTILO = {
     "fuerza bruta": {"color": "#2a78d6", "marcador": "o"},
     "programación dinámica": {"color": "#d55181", "marcador": "s"},
     "backtracking": {"color": "#008300", "marcador": "^"},
-    "voraz LPT": {"color": "#eda100", "marcador": "D"},
+    "Karmarkar-Karp": {"color": "#eda100", "marcador": "D"},
 }
 OTROS = ["#6250d6", "#e34948", "#1baf7a", "#8c8c8c"]
 TINTA = "#1e2430"          # el color del texto del informe

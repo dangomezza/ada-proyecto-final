@@ -15,7 +15,7 @@ de n, y deja en resultados/<familia>/:
       fuerza bruta           subconjuntos revisados (cada uno se suma entero)
       programación dinámica  casillas de la tabla llenadas
       backtracking           llamadas a explorar, es decir, nodos del árbol
-      voraz LPT              números colocados en un lado
+      Karmarkar-Karp         diferencias calculadas (n - 1)
   · memoria_bytes: el pico de memoria que la llamada reservó por encima de lo
     que ya estaba reservado antes (la instancia no cuenta), según tracemalloc.
 - recursos.json: la máquina, las versiones y las definiciones de arriba.
@@ -30,9 +30,9 @@ Cómo se cuenta, sin cambiar el código de las estrategias:
   uno que cuenta cada subconjunto que entrega.
 - Backtracking: sys.setprofile avisa cada vez que Python entra a una función;
   se cuentan las entradas a explorar.
-- Programación dinámica y voraz: su número de operaciones no depende de los
+- Programación dinámica y Karmarkar-Karp: su número de operaciones no depende de los
   datos, así que se calcula: n·(S/2 + 1) casillas (0 si S es impar, porque
-  retorna antes de crear la tabla) y n números. Una prueba confirma la fórmula
+  retorna antes de crear la tabla) y n - 1 diferencias. Una prueba confirma la fórmula
   de la tabla contando con sys.settrace cuántas veces corre su línea interna.
 
 Memoria y conteo van en pasadas separadas: el contador reserva memoria y
@@ -73,7 +73,7 @@ OPERACION = {
     "fuerza bruta": "subconjuntos revisados",
     "programación dinámica": "casillas de la tabla llenadas",
     "backtracking": "llamadas a explorar (nodos del árbol)",
-    "voraz LPT": "números colocados",
+    "Karmarkar-Karp": "diferencias calculadas",
 }
 
 # Instancias extra (fuera del tope de tiempo), solo para memoria y operaciones:
@@ -150,8 +150,8 @@ def contar_operaciones(nombre, instancia):
         return _contar_nodos(instancia)
     if nombre == "programación dinámica":
         return casillas_tabla(instancia)
-    if nombre == "voraz LPT":
-        return len(instancia)
+    if nombre == "Karmarkar-Karp":
+        return max(len(instancia) - 1, 0)
     raise ValueError(f"no se sabe contar las operaciones de «{nombre}»")
 
 

@@ -20,7 +20,7 @@ partir un multiconjunto de enteros positivos en dos subconjuntos de suma exactam
 | Fuerza bruta | O(n·2^n) | O(n) | sí |
 | Programación dinámica (tabulación) | O(n·S), pseudopolinomial | O(n·S) | sí |
 | Backtracking con poda | O(2^n) peor caso | O(n) | sí |
-| Voraz LPT | O(n log n) | O(n) | no (lado pesado ≤ 7/6 del óptimo) |
+| Karmarkar-Karp (método de diferencias) | O(n log n) | O(n) | no (lado pesado ≤ 7/6 del óptimo) |
 
 ## Estructura
 
@@ -30,7 +30,7 @@ proyecto/
   timer.py             la clase Timer de la clase del 20-nov (Real Python), tal cual
   estrategias/         una estrategia por módulo, todas con resolver(instancia) -> (valor, solucion)
     __init__.py        ESTRATEGIAS: el registro que leen las pruebas y el medidor
-    fuerza_bruta.py  programacion_dinamica.py  backtracking.py  voraz_lpt.py
+    fuerza_bruta.py  programacion_dinamica.py  backtracking.py  karmarkar_karp.py
   instancias.py        lotes aleatorios reproducibles (semilla maestra -> una semilla por instancia)
   medir.py             corre todo con el Timer y escribe un CSV en ms (+ .json con la máquina)
   experimento.py       el experimento del informe: dos familias, un solo comando
@@ -38,7 +38,7 @@ proyecto/
   recursos.py          experimento complementario: memoria (tracemalloc) y operaciones básicas
   ruido.py             experimento complementario: repeticiones, costo del Timer, orden al azar
   lenguaje_c.py        las mismas instancias con las estrategias en C, frente a Python
-  estadisticas.py      media, mediana, cuartiles, rango, varianza, desviación, CV, Wilcoxon por parejas, aciertos de LPT
+  estadisticas.py      media, mediana, cuartiles, rango, varianza, desviación, CV, Wilcoxon por parejas, aciertos de Karmarkar-Karp
   graficas.py          diagramas de cajas y mediana contra n (escala log)
   tablas.py            las tablas LaTeX del informe, escritas desde los CSV
 c/partition.c          las cuatro estrategias en C
@@ -64,8 +64,8 @@ Cada estrategia documenta el parámetro y el resultado de su función. El anexo 
 informe muestra el mismo código con sus comentarios y omite los docstrings.
 
 La entrada es una tupla de enteros positivos. `solucion` contiene las posiciones del primer lado en orden
-creciente. Las exactas devuelven `None` si no hay partición exacta. LPT devuelve siempre las posiciones
-del lado que construyó, incluso cuando las sumas difieren.
+creciente. Las exactas devuelven `None` si no hay partición exacta. Karmarkar-Karp devuelve siempre las posiciones
+del lado que construyó, incluso cuando las sumas difieren: con ellas se mide su error relativo.
 
 ## Uso
 

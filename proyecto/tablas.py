@@ -28,7 +28,7 @@ import re
 from pathlib import Path
 
 ABREVIADA = {"fuerza bruta": "FB", "programación dinámica": "PD",
-             "backtracking": "BT", "voraz LPT": "LPT"}
+             "backtracking": "BT", "Karmarkar-Karp": "KK"}
 
 
 # Las columnas de los bordes conservan su \tabcolsep (sin @{}): el preámbulo
@@ -200,7 +200,7 @@ def tabla_significancia(filas, parejas):
 
 def tabla_aciertos(filas):
     lineas = [CIFRAS, r"\begin{tabular}{r rrr rr}", r"\toprule",
-              r"$n$ & con partición & LPT la encontró & aciertos & "
+              r"$n$ & con partición & KK la encontró & aciertos & "
               # \makebox[0pt]: el título que abarca dos columnas no les impone su
               # ancho; si lo hiciera, \ancho calcularía mal el espacio y la tabla
               # se saldría del margen. \ancho deja de sobra para que quepa.

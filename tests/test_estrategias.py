@@ -50,9 +50,10 @@ CASOS_PRUEBA = [
     # Uno solo contra todos los demás.
     ("uno-contra-todos", (1, 1, 1, 3), True),
     ("grande-al-principio", (6, 1, 2, 3), True),
-    # Trampa para el voraz LPT: él arma 3+2+2 contra 3+2 y dice no; la
-    # respuesta es sí (3+3 contra 2+2+2).
-    ("trampa-lpt", (3, 3, 2, 2, 2), True),
+    # Trampa para Karmarkar-Karp: 3-3 deja 0, 2-2 deja 0, y el último 2 queda
+    # solo, así que arma 3+2+2 contra 3+2 y dice no; la respuesta es sí
+    # (3+3 contra 2+2+2).
+    ("trampa-kk", (3, 3, 2, 2, 2), True),
 ]
 
 # Casos medianos para la verificación cruzada: (instancia, respuesta correcta).
@@ -144,37 +145,68 @@ def _estrategia(nombre):
     return next(e for e in ESTRATEGIAS if e.nombre == nombre)
 
 
-def test_lpt_se_equivoca_en_la_trampa():
-    """La voraz es una aproximación: en (3, 3, 2, 2, 2) dice no y la respuesta es sí."""
-    valor, solucion = _estrategia("voraz LPT").resolver((3, 3, 2, 2, 2))
+KK = "Karmarkar-Karp"
+
+
+def test_kk_se_equivoca_en_la_trampa():
+    """Es una aproximación: en (3, 3, 2, 2, 2) dice no y la respuesta es sí."""
+    valor, solucion = _estrategia(KK).resolver((3, 3, 2, 2, 2))
     assert valor is False
     assert problema.sumas((3, 3, 2, 2, 2), solucion) in {(7, 5), (5, 7)}
 
 
-def test_lpt_siempre_devuelve_particion():
-    """Diga sí o no, la voraz entrega el reparto que armó (las pruebas lo verifican)."""
+def test_kk_ejemplo_8_7_6_5_4():
+    """8-7=1, 6-5=1, 4-1=3, 3-1=2: deja diferencia 2 (7+5+4 = 16 contra 8+6 = 14),
+    aunque 8+7 = 6+5+4 = 15 es una partición perfecta."""
+    instancia = (8, 7, 6, 5, 4)
+    valor, solucion = _estrategia(KK).resolver(instancia)
+    assert valor is False
+    assert solucion == (1, 3, 4)
+    assert problema.sumas(instancia, solucion) == (16, 14)
+    assert _estrategia("fuerza bruta").resolver(instancia)[0] is True
+
+
+@pytest.mark.parametrize("instancia, lados", [
+    ((5, 5), (5, 5)),                 # una diferencia: 5-5 = 0
+    ((4, 4, 4, 4), (8, 8)),           # 4-4 y 4-4 dejan 0 y 0
+    ((1, 1, 1, 1, 1, 1), (3, 3)),
+    ((10, 10, 10), (10, 20)),         # 10-10 = 0, queda un 10 suelto
+    ((2, 1, 1), (2, 2)),              # 2-1 = 1, 1-1 = 0
+])
+def test_kk_con_repetidos(instancia, lados):
+    """Con valores repetidos, los empates no cambian las diferencias ni la respuesta."""
+    valor, solucion = _estrategia(KK).resolver(instancia)
+    assert sorted(problema.sumas(instancia, solucion)) == sorted(lados)
+    assert valor == (lados[0] == lados[1])
+
+
+def test_kk_siempre_devuelve_particion():
+    """Diga sí o no, entrega el reparto que armó, y nunca dice un sí falso."""
     rng = random.Random(4)
-    for _ in range(200):
+    fb = _estrategia("fuerza bruta")
+    for _ in range(300):
         instancia = problema.generar_instancia(rng, rng.randint(1, 12), maximo=50)
-        valor, solucion = _estrategia("voraz LPT").resolver(instancia)
+        valor, solucion = _estrategia(KK).resolver(instancia)
         assert solucion is not None
         problema.verificar(instancia, (valor, solucion))
+        if valor:
+            assert fb.resolver(instancia)[0] is True, instancia
 
 
-def test_lpt_cota_siete_sextos():
-    """El lado más pesado de LPT nunca pasa de 7/6 del mejor posible (Graham, 2 máquinas)."""
+def test_kk_cota_siete_sextos():
+    """El lado más pesado nunca pasa de 7/6 del mejor posible (Fischetti y Martello, 1987)."""
     rng = random.Random(76)
-    lpt, fb = _estrategia("voraz LPT"), _estrategia("fuerza bruta")
+    kk = _estrategia(KK)
     for _ in range(300):
         instancia = problema.generar_instancia(rng, rng.randint(2, 10), maximo=40, suma_par=False)
-        _, solucion = lpt.resolver(instancia)
-        pesado_lpt = max(problema.sumas(instancia, solucion))
+        _, solucion = kk.resolver(instancia)
+        pesado_kk = max(problema.sumas(instancia, solucion))
         # El mejor lado pesado posible, revisando todos los subconjuntos.
         total = sum(instancia)
         n = len(instancia)
         optimo = min(max(s, total - s) for s in
                      (sum(instancia[i] for i in range(n) if m >> i & 1) for m in range(2 ** n)))
-        assert 6 * pesado_lpt <= 7 * optimo, (instancia, pesado_lpt, optimo)
+        assert 6 * pesado_kk <= 7 * optimo, (instancia, pesado_kk, optimo)
 
 
 @pytest.mark.parametrize("nombre", ["programación dinámica", "backtracking"])

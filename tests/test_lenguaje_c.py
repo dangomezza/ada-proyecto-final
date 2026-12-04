@@ -26,7 +26,7 @@ def test_c_responde_lo_mismo_que_python(tmp_path):
 
 def test_comparar_empareja_por_instancia():
     def fila(i, t):
-        return {"instancia": i, "estrategia": "voraz LPT", "n": 6, "tiempo_ms": t}
+        return {"instancia": i, "estrategia": "Karmarkar-Karp", "n": 6, "tiempo_ms": t}
     python = [fila("0", 10.0), fila("1", 30.0)]
     en_c = [fila("1", 1.0), fila("0", 2.0)]
     (f,) = lenguaje_c.comparar(python, en_c)

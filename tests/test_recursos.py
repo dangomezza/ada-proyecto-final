@@ -19,7 +19,7 @@ import sys
 import pytest
 
 from proyecto import recursos
-from proyecto.estrategias import fuerza_bruta, programacion_dinamica, voraz_lpt
+from proyecto.estrategias import fuerza_bruta, karmarkar_karp, programacion_dinamica
 from proyecto.medir import datos_maquina
 
 
@@ -113,9 +113,12 @@ def test_memoria_crece_con_la_pila_y_no_cuenta_la_instancia():
     poco = recursos.medir_memoria(backtracking.resolver, (1,) * 100)
     mucho = recursos.medir_memoria(backtracking.resolver, (1,) * 1000)
     assert 0 < poco < mucho
-    # La voraz guarda O(n) posiciones: con 10 000 números, mucho menos que 10 000 tuplas.
-    grande = tuple(range(1, 10_001))
-    assert recursos.medir_memoria(voraz_lpt.resolver, grande) < 1_000_000
+    # Karmarkar-Karp guarda O(n): el montículo y las n - 1 parejas. Diez veces
+    # más números deben costar del orden de diez veces más, no cien.
+    mil = recursos.medir_memoria(karmarkar_karp.resolver, tuple(range(1, 1_001)))
+    diez_mil = recursos.medir_memoria(karmarkar_karp.resolver, tuple(range(1, 10_001)))
+    assert 0 < mil < diez_mil < 20 * mil
+    assert diez_mil < 400 * 10_000
 
 
 def test_tabla_de_recursos_formato():
@@ -139,3 +142,10 @@ def test_spearman():
     assert recursos.spearman([1, 2, 3, 4], [4, 3, 2, 1]) == -1
     assert recursos.spearman([1, 2, 3], [5, 5, 5]) is None
     assert recursos._rangos([3, 1, 3, 2]) == [3.5, 1, 3.5, 2]
+
+
+def test_karmarkar_karp_calcula_n_menos_1_diferencias():
+    """Cada vuelta saca dos números y mete uno: n - 1 diferencias, sin importar los datos."""
+    assert recursos.contar_operaciones("Karmarkar-Karp", (8, 7, 6, 5, 4)) == 4
+    assert recursos.contar_operaciones("Karmarkar-Karp", (5,)) == 0
+    assert recursos.contar_operaciones("Karmarkar-Karp", ()) == 0

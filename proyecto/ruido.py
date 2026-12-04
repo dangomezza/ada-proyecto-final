@@ -6,8 +6,8 @@ estrategias cambia algo.
     python -m proyecto.ruido                  # las dos familias
     python -m proyecto.ruido --analizar       # solo el resumen y la tabla
 
-El experimento principal mide cada instancia una vez, siempre en el mismo
-orden de estrategias. Este no lo repite ni toca sus archivos: toma las
+El experimento principal mide cada instancia una vez, en un orden barajado
+con semilla fija (medir.medir). Este no lo repite ni toca sus archivos: toma las
 primeras INSTANCIAS instancias de cada tamaño (las mismas semillas de
 tiempos.csv, con los mismos topes) y las mide RONDAS veces cada una. En cada
 ronda las estrategias corren en un orden al azar (semilla fija), con el mismo
@@ -30,8 +30,10 @@ Escribe en resultados/<familia>/:
     sesgada;
   · mediana_ms: la mediana de todas las mediciones de ese tamaño.
 - ruido_orden.csv: por tamaño, estrategia y estrategia que corrió justo antes
-  en la misma ronda («ninguna» si fue la primera), cuántas mediciones hay y su
-  mediana. Sirve para ver si una estrategia se frena después de otra.
+  en la misma ronda («primera de la ronda» si no hubo otra antes en esa ronda,
+  aunque la ronda anterior acabe de terminar), cuántas mediciones hay y su
+  mediana. Muestra si una estrategia tarda distinto según lo que corrió antes;
+  no dice por qué.
 """
 
 import argparse
@@ -168,7 +170,7 @@ def por_anterior(carpeta):
     for filas in rondas.values():
         filas.sort(key=lambda f: int(f["posicion"]))
         for k, f in enumerate(filas):
-            anterior = filas[k - 1]["estrategia"] if k > 0 else "ninguna"
+            anterior = filas[k - 1]["estrategia"] if k > 0 else "primera de la ronda"
             tiempos[(int(f["n"]), f["estrategia"], anterior)].append(float(f["tiempo_ms"]))
     salida = [{"n": n, "estrategia": e, "anterior": a, "mediciones": len(t),
                "mediana_ms": statistics.median(t)}

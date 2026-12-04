@@ -46,7 +46,7 @@ def test_verificar_acepta_lo_correcto():
     problema.verificar((1, 2, 5), (False, None), False)
     problema.verificar((), (True, ()), True)
     problema.verificar((3, 3), (True, (1,)), True)            # repetidos: cualquiera de los dos 3
-    problema.verificar((3, 3, 2, 2, 2), (False, (0, 2, 3)), None)  # el voraz se equivocó sin mentir
+    problema.verificar((3, 3, 2, 2, 2), (False, (0, 2, 3)), None)  # la aproximada se equivocó sin mentir
 
 
 @pytest.mark.parametrize("instancia, resultado, esperado", [

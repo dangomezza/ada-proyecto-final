@@ -19,7 +19,7 @@ Las funciones f son las del análisis del informe:
   de una instancia a otra, se usa la mediana entre las instancias de ese
   tamaño, regeneradas desde la semilla que guarda el CSV
 - backtracking: 2^n, su cota de peor caso
-- voraz LPT: n·log2(n)
+- Karmarkar-Karp: n·log2(n)
 
 El intervalo: se remuestrean con reemplazo las instancias de cada tamaño
 (REMUESTREOS veces, semilla fija), se recalcula la razón de medianas y se toman
@@ -46,19 +46,19 @@ REMUESTREOS = 2000
 TOPE_TEORICO = 1000
 SEMILLA = 20261201
 
-ORDEN = ["fuerza bruta", "programación dinámica", "backtracking", "voraz LPT"]
+ORDEN = ["fuerza bruta", "programación dinámica", "backtracking", "Karmarkar-Karp"]
 NOMBRE_FORMULA = {
     "fuerza bruta": r"$n \cdot 2^n$",
     "programación dinámica": r"$n \cdot S$",
     "backtracking": r"cota $2^n$",
-    "voraz LPT": r"$n \log n$",
+    "Karmarkar-Karp": r"$n \log n$",
 }
 # En la figura (mathtext de matplotlib, que no espacia \log como LaTeX).
 FORMULA_FIGURA = {
     "fuerza bruta": r"$n \cdot 2^n$",
     "programación dinámica": r"$n \cdot S$",
     "backtracking": r"$2^n$",
-    "voraz LPT": r"$n \cdot \log_2 n$",
+    "Karmarkar-Karp": r"$n \cdot \log_2 n$",
 }
 COLUMNAS = ["estrategia", "de_n", "a_n", "razon_medida", "ic_bajo", "ic_alto", "razon_teorica"]
 
@@ -98,7 +98,7 @@ def formula(estrategia, n, casillas):
         return casillas[n]
     if estrategia == "backtracking":
         return 2 ** n
-    if estrategia == "voraz LPT":
+    if estrategia == "Karmarkar-Karp":
         return n * math.log2(n)
     raise ValueError(f"sin fórmula para «{estrategia}»")
 

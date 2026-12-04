@@ -16,12 +16,12 @@ Qué se revisa:
    conoce la respuesta, o posiciones desordenadas).
 4. Suma impar implica no, en las cuatro.
 5. Invariancia: permutar la instancia o multiplicarla por una constante no
-   cambia la respuesta. Vale también para la voraz: LPT ordena por valor, así
-   que sus dos sumas no dependen del orden de entrada, y escalar no cambia
-   ninguna comparación.
+   cambia la respuesta. Vale también para Karmarkar-Karp: siempre toma los
+   dos mayores valores, así que la sucesión de diferencias no depende del
+   orden de entrada, y escalar multiplica todas las diferencias por igual.
 6. Monotonía: si A se puede partir, A con dos copias de un mismo número
    también (una copia a cada lado). Y una partición plantada siempre se halla.
-7. La voraz nunca dice sí con un reparto que no cuadra, su sí implica el sí de
+7. Karmarkar-Karp nunca dice sí con un reparto que no cuadra, su sí implica el sí de
    la fuerza bruta, y su lado pesado no pasa de 7/6 del óptimo, aquí con
    multiconjuntos con muchos repetidos y n hasta 30.
 
@@ -40,7 +40,7 @@ from proyecto.estrategias import ESTRATEGIAS
 FUERZA_BRUTA = ESTRATEGIAS[0]
 EXACTAS = [e for e in ESTRATEGIAS if e.exacta]
 EXACTAS_RAPIDAS = [e for e in EXACTAS if e is not FUERZA_BRUTA]
-VORAZ = next(e for e in ESTRATEGIAS if e.nombre == "voraz LPT")
+APROXIMADA = next(e for e in ESTRATEGIAS if not e.exacta)
 
 SEMILLAS = list(range(6))          # cada semilla es un lote; el fallo dice cuál
 POR_SEMILLA = 60                   # instancias por lote
@@ -257,14 +257,14 @@ def test_particion_plantada_hasta_n_40(estrategia):
 
 
 # ---------------------------------------------------------------------------
-# 7. La voraz
+# 7. La aproximada (Karmarkar-Karp)
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("semilla", SEMILLAS)
-def test_voraz_nunca_miente(semilla):
+def test_aproximada_nunca_miente(semilla):
     """Su reparto cubre todo; dice sí solo si los lados cuadran; su sí es un sí real."""
     for instancia in BORDES + lote(semilla):
-        valor, solucion = VORAZ.resolver(instancia)
+        valor, solucion = APROXIMADA.resolver(instancia)
         assert type(valor) is bool
         assert isinstance(solucion, tuple)
         assert all(a < b for a, b in zip(solucion, solucion[1:]))
@@ -276,13 +276,13 @@ def test_voraz_nunca_miente(semilla):
 
 
 @pytest.mark.parametrize("semilla", SEMILLAS)
-def test_voraz_cota_siete_sextos_con_repetidos(semilla):
+def test_aproximada_cota_siete_sextos_con_repetidos(semilla):
     rng = random.Random(7000 + semilla)
     for _ in range(80):
         n = rng.randint(1, 30)
         valores = [rng.randint(1, 40) for _ in range(rng.randint(1, 5))]
         instancia = tuple(rng.choice(valores) for _ in range(n))
-        _, solucion = VORAZ.resolver(instancia)
+        _, solucion = APROXIMADA.resolver(instancia)
         lado = sum(instancia[i] for i in solucion)
         pesado = max(lado, sum(instancia) - lado)
         assert 6 * pesado <= 7 * mejor_lado_pesado(instancia), instancia

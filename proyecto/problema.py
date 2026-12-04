@@ -107,7 +107,7 @@ def verificar(instancia, resultado, esperado=None):
     instancia (tuple[int]): la instancia que se resolvió.
     resultado (tuple): (valor, solucion) que retornó la estrategia.
     esperado (bool | None): la respuesta correcta, si se conoce. Si es None
-                            (voraz, aproximada), solo se revisa que lo que la
+                            (Karmarkar-Karp, aproximada), solo se revisa que lo que la
                             estrategia afirma sea cierto.
 
     Retorna:

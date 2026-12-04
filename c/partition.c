@@ -114,19 +114,62 @@ static int backtracking(void) {
     return 1;
 }
 
-static int voraz_lpt(void) {
-    int64_t primero = 0, segundo = 0;
-    ordenar_posiciones();
-    en_lado = 0;
-    for (int i = 0; i < n; i++) {
-        if (primero <= segundo) { lado_a[en_lado++] = orden[i]; primero += a[orden[i]]; }
-        else segundo += a[orden[i]];
-    }
-    qsort(lado_a, en_lado, sizeof(int), menor_primero);
-    return primero == segundo;
+/* Montículo de máximos por valor; ante empates sale la posición menor, como en Python. */
+static int64_t clave[MAXIMO_N];
+static int monticulo[MAXIMO_N], en_monticulo, par_i[MAXIMO_N], par_j[MAXIMO_N], lado[MAXIMO_N];
+
+static int antes(int x, int y) {
+    return clave[x] > clave[y] || (clave[x] == clave[y] && x < y);
 }
 
-static int (*const ESTRATEGIA[])(void) = {fuerza_bruta, programacion_dinamica, backtracking, voraz_lpt};
+static void subir(int k) {
+    while (k > 0 && antes(monticulo[k], monticulo[(k - 1) / 2])) {
+        int p = (k - 1) / 2, t = monticulo[k];
+        monticulo[k] = monticulo[p]; monticulo[p] = t; k = p;
+    }
+}
+
+static void bajar(int k) {
+    for (;;) {
+        int mejor = k, h = 2 * k + 1;
+        if (h < en_monticulo && antes(monticulo[h], monticulo[mejor])) mejor = h;
+        if (h + 1 < en_monticulo && antes(monticulo[h + 1], monticulo[mejor])) mejor = h + 1;
+        if (mejor == k) return;
+        int t = monticulo[k]; monticulo[k] = monticulo[mejor]; monticulo[mejor] = t; k = mejor;
+    }
+}
+
+static int sacar(void) {
+    int arriba = monticulo[0];
+    monticulo[0] = monticulo[--en_monticulo];
+    bajar(0);
+    return arriba;
+}
+
+static int karmarkar_karp(void) {
+    if (n == 0) { en_lado = 0; return 1; }
+    for (int i = 0; i < n; i++) { clave[i] = a[i]; monticulo[i] = i; }
+    en_monticulo = n;
+    for (int k = n / 2 - 1; k >= 0; k--) bajar(k);
+    int pares = 0;
+    while (en_monticulo > 1) {
+        int i = sacar(), j = sacar();
+        /* j va al lado contrario de i; la diferencia sigue representada por i. */
+        par_i[pares] = i; par_j[pares++] = j;
+        clave[i] -= clave[j];
+        monticulo[en_monticulo++] = i;
+        subir(en_monticulo - 1);
+    }
+    int64_t diferencia = clave[monticulo[0]];
+    /* Se deshacen las diferencias de la última a la primera. */
+    for (int i = 0; i < n; i++) lado[i] = 0;
+    for (int k = pares - 1; k >= 0; k--) lado[par_j[k]] = 1 - lado[par_i[k]];
+    en_lado = 0;
+    for (int i = 0; i < n; i++) if (!lado[i]) lado_a[en_lado++] = i;
+    return diferencia == 0;
+}
+
+static int (*const ESTRATEGIA[])(void) = {fuerza_bruta, programacion_dinamica, backtracking, karmarkar_karp};
 
 static uint64_t ahora(void) { return clock_gettime_nsec_np(CLOCK_UPTIME_RAW); }
 

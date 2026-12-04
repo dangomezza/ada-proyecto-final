@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Callable, Optional
 
-from . import backtracking, fuerza_bruta, programacion_dinamica, voraz_lpt
+from . import backtracking, fuerza_bruta, karmarkar_karp, programacion_dinamica
 
 
 @dataclass(frozen=True)
@@ -24,6 +24,6 @@ ESTRATEGIAS = [
     Estrategia("programación dinámica", programacion_dinamica.resolver,
                tiempo="O(n·S)", espacio="O(n·S)"),
     Estrategia("backtracking", backtracking.resolver, tiempo="O(2^n)", espacio="O(n)"),
-    Estrategia("voraz LPT", voraz_lpt.resolver, tiempo="O(n log n)", espacio="O(n)",
+    Estrategia("Karmarkar-Karp", karmarkar_karp.resolver, tiempo="O(n log n)", espacio="O(n)",
                exacta=False),
 ]
