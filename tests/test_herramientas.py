@@ -96,6 +96,115 @@ def test_medir_escribe_csv_y_metadatos(tmp_path):
     assert meta["maquina"]["python"]
 
 
+# --- El orden de medición (aleatorio con semilla_orden) ----------------------
+
+def minimo_recorrido(lista):
+    return min(lista), None
+
+
+TRES = JUGUETE + [Estrategia("mínimo", minimo_recorrido, tiempo="O(n)")]
+
+
+def _medir_en_orden(tmp_path, nombre, semilla_orden):
+    """Mide un lote de juguete y retorna (filas del CSV, metadatos)."""
+    lote = generar_lote(lista_aleatoria, [5, 15, 30], 12, semilla=8)
+    ruta = medir(TRES, lote, tmp_path / nombre / "tiempos.csv", avisar=lambda _: None,
+                 semilla_orden=semilla_orden)
+    with ruta.open(encoding="utf-8") as archivo:
+        filas = list(csv.DictReader(archivo))
+    return filas, json.loads(ruta.with_suffix(".json").read_text(encoding="utf-8"))
+
+
+def _secuencia(filas):
+    """(instancia, estrategia) en el orden en que se midieron."""
+    return [(f["instancia"], f["estrategia"]) for f in sorted(filas, key=lambda f: int(f["orden"]))]
+
+
+def test_orden_con_la_misma_semilla_es_el_mismo(tmp_path):
+    a, _ = _medir_en_orden(tmp_path, "a", 41)
+    b, _ = _medir_en_orden(tmp_path, "b", 41)
+    c, _ = _medir_en_orden(tmp_path, "c", 42)
+    assert _secuencia(a) == _secuencia(b)
+    assert _secuencia(a) != _secuencia(c)
+
+
+def test_orden_aleatorio_intercala_tamanos_y_estrategias(tmp_path):
+    filas, _ = _medir_en_orden(tmp_path, "t", 41)
+    secuencia = sorted(filas, key=lambda f: int(f["orden"]))
+    tamanos = [int(f["n"]) for f in secuencia]
+    assert tamanos != sorted(tamanos)
+    # no se mide un tamaño entero antes de pasar al siguiente
+    primeras = [int(f["n"]) for f in secuencia[:len(secuencia) // 3]]
+    assert len(set(primeras)) > 1
+    # no todas las instancias empiezan por la misma estrategia
+    por_instancia = {}
+    for f in secuencia:
+        por_instancia.setdefault(f["instancia"], f["estrategia"])
+    assert len(set(por_instancia.values())) > 1
+
+
+def test_orden_aleatorio_conserva_el_emparejamiento(tmp_path):
+    filas, meta = _medir_en_orden(tmp_path, "t", 41)
+    ordenes = sorted(int(f["orden"]) for f in filas)
+    assert ordenes == list(range(len(filas)))            # 0, 1, 2…, sin huecos ni repetidos
+    posiciones = {}
+    for f in filas:
+        posiciones.setdefault(f["instancia"], []).append(int(f["orden"]))
+    for instancia, lista in posiciones.items():
+        lista.sort()
+        assert lista == list(range(lista[0], lista[0] + len(lista))), instancia
+        # todas sus estrategias: las tres con n <= 20, dos con n = 30 («ordenando» tiene tope 20)
+        n = int(next(f["n"] for f in filas if f["instancia"] == instancia))
+        assert len(lista) == (3 if n <= 20 else 2)
+    assert meta["filas"] == len(filas) == 12 * 3 * 2 + 12 * 2
+
+
+def test_orden_aleatorio_deja_el_csv_en_el_orden_del_lote(tmp_path):
+    """Los consumidores del CSV ven las filas como siempre: lote y registro."""
+    barajado, _ = _medir_en_orden(tmp_path, "a", 41)
+    fijo, _ = _medir_en_orden(tmp_path, "b", None)
+    clave = [(f["instancia"], f["n"], f["semilla"], f["estrategia"], f["valor"]) for f in barajado]
+    assert clave == [(f["instancia"], f["n"], f["semilla"], f["estrategia"], f["valor"])
+                     for f in fijo]
+
+
+def test_sin_semilla_de_orden_se_mide_como_antes(tmp_path):
+    filas, meta = _medir_en_orden(tmp_path, "t", None)
+    assert [int(f["orden"]) for f in filas] == list(range(len(filas)))
+    assert [int(f["instancia"]) for f in filas] == sorted(int(f["instancia"]) for f in filas)
+    registro = [e.nombre for e in TRES]
+    for instancia in {f["instancia"] for f in filas}:
+        suyas = [f["estrategia"] for f in filas if f["instancia"] == instancia]
+        assert suyas == [e for e in registro if e in suyas]
+    assert meta["orden"]["aleatorio"] is False
+    assert meta["orden"]["semilla"] is None
+
+
+def test_metadatos_registran_la_semilla_de_orden(tmp_path):
+    _, meta = _medir_en_orden(tmp_path, "t", 41)
+    assert meta["orden"]["aleatorio"] is True
+    assert meta["orden"]["semilla"] == 41
+    assert "barajadas" in meta["orden"]["como"]
+
+
+def test_avisos_de_progreso_por_porcentaje(tmp_path):
+    avisos = []
+    lote = generar_lote(lista_aleatoria, [5, 15], 10, semilla=8)
+    medir(JUGUETE, lote, tmp_path / "tiempos.csv", avisar=avisos.append, semilla_orden=3)
+    porcentajes = [a for a in avisos if " % (" in a]
+    assert len(porcentajes) == 10
+    assert porcentajes[-1].endswith("100 % (20 de 20 instancias)")
+    assert not any("n = " in a for a in avisos)
+
+
+def test_experimento_fija_una_semilla_de_orden_por_familia():
+    from proyecto.experimento import FAMILIAS
+    semillas = [f["semilla_orden"] for f in FAMILIAS.values()]
+    assert all(isinstance(s, int) for s in semillas)
+    assert len(set(semillas)) == len(semillas)
+    assert not set(semillas) & {f["semilla"] for f in FAMILIAS.values()}
+
+
 @pytest.fixture
 def csv_juguete(tmp_path):
     lote = generar_lote(lista_aleatoria, [5, 15], 25, semilla=5)

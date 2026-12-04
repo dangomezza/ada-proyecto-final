@@ -41,6 +41,7 @@ FAMILIAS = {
         "tamanos": [6, 8, 10, 12, 14, 16, 18, 20, 22, 24],
         "por_tamano": 1000,
         "semilla": 2026,
+        "semilla_orden": 20261204,   # baraja el orden de medición (ver medir.medir)
         "topes": {"fuerza bruta": 18, "programación dinámica": 16, "backtracking": 24},
     },
     "facil": {
@@ -49,6 +50,7 @@ FAMILIAS = {
         "tamanos": [5, 10, 15, 20, 25, 50, 100],
         "por_tamano": 1000,
         "semilla": 2027,
+        "semilla_orden": 20261205,
         "topes": {"fuerza bruta": 20},
     },
 }
@@ -61,7 +63,8 @@ def correr(nombre, familia, avisar=print):
     parametros = {k: v for k, v in familia.items()}
     parametros["familia"] = nombre
     return medir(con_topes(ESTRATEGIAS, familia["topes"]), lote,
-                 CARPETA / nombre / "tiempos.csv", parametros=parametros, avisar=avisar)
+                 CARPETA / nombre / "tiempos.csv", parametros=parametros, avisar=avisar,
+                 semilla_orden=familia["semilla_orden"])
 
 
 def analizar(nombre, familia):
