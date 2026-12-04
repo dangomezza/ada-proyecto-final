@@ -1,6 +1,6 @@
 {
-  "inicio": "2026-12-01T18:05:19",
-  "fin": "2026-12-01T18:10:06",
+  "inicio": "2026-12-04T15:32:17",
+  "fin": "2026-12-04T15:37:27",
   "maquina": {
     "plataforma": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
     "procesador": "Apple M5",
@@ -22,7 +22,7 @@
       "fuerza bruta": "subconjuntos revisados",
       "programación dinámica": "casillas de la tabla llenadas",
       "backtracking": "llamadas a explorar (nodos del árbol)",
-      "voraz LPT": "números colocados"
+      "Karmarkar-Karp": "diferencias calculadas"
     }
   },
   "instancias": "las del experimento principal (mismas semillas y topes que tiempos.csv)",
