@@ -3,6 +3,7 @@ El experimento del informe, completo y reproducible con un solo comando:
 
     python -m proyecto.experimento            # mide, resume y grafica las dos familias
     python -m proyecto.experimento --analizar # solo resume y grafica lo ya medido
+    python -m proyecto.experimento --carpeta resultados/escenarios/colab   # en otra máquina
 
 Analizar es: estadística (proyecto.estadisticas), gráficas (proyecto.graficas),
 tablas (proyecto.tablas), contraste con la teoría (proyecto.contraste) y error
@@ -57,20 +58,20 @@ FAMILIAS = {
 }
 
 
-def correr(nombre, familia, avisar=print):
-    """Mide una familia y deja su CSV en resultados/<nombre>/tiempos.csv."""
+def correr(nombre, familia, avisar=print, carpeta=CARPETA):
+    """Mide una familia y deja su CSV en <carpeta>/<nombre>/tiempos.csv."""
     lote = generar_lote(generador_con_maximo(familia["maximo"]), familia["tamanos"],
                         familia["por_tamano"], familia["semilla"])
     parametros = {k: v for k, v in familia.items()}
     parametros["familia"] = nombre
     return medir(con_topes(ESTRATEGIAS, familia["topes"]), lote,
-                 CARPETA / nombre / "tiempos.csv", parametros=parametros, avisar=avisar,
+                 Path(carpeta) / nombre / "tiempos.csv", parametros=parametros, avisar=avisar,
                  semilla_orden=familia["semilla_orden"])
 
 
-def analizar(nombre, familia):
+def analizar(nombre, familia, carpeta=CARPETA):
     """Resumen, significancia y gráficas de una familia ya medida."""
-    ruta = CARPETA / nombre / "tiempos.csv"
+    ruta = Path(carpeta) / nombre / "tiempos.csv"
     estadisticas.main([str(ruta)])
     graficas.main([str(ruta), "--titulo", familia["titulo"]])
     tablas.main([str(ruta.parent)])
@@ -84,14 +85,18 @@ def main(argv=None):
                         help="no mide: solo resume y grafica lo que ya está en resultados/")
     parser.add_argument("--familia", choices=sorted(FAMILIAS), action="append",
                         help="solo esa familia (se puede repetir); por defecto, todas")
+    parser.add_argument("--carpeta", default=str(CARPETA),
+                        help="dónde escribir (por defecto resultados/); para medir en otras "
+                             "condiciones sin pisar los datos del informe, p. ej. "
+                             "resultados/escenarios/con-carga")
     args = parser.parse_args(argv)
 
     for nombre in args.familia or FAMILIAS:
         familia = FAMILIAS[nombre]
         if not args.analizar:
             print(f"== Familia «{nombre}»: {familia['titulo']} ==", flush=True)
-            correr(nombre, familia, avisar=lambda m: print(m, flush=True))
-        analizar(nombre, familia)
+            correr(nombre, familia, avisar=lambda m: print(m, flush=True), carpeta=args.carpeta)
+        analizar(nombre, familia, carpeta=args.carpeta)
 
 
 if __name__ == "__main__":

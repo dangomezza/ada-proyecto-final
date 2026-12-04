@@ -3,9 +3,17 @@
 #   ./correr_experimento.sh --revisar   solo comprueba las condiciones
 #   ./correr_experimento.sh             comprueba, mide y analiza
 #   ./correr_experimento.sh --forzar    mide aunque una condición falle
+#   ./correr_experimento.sh --escenario con-carga
+#        mide solo el experimento principal en otras condiciones (por ejemplo, con
+#        aplicaciones abiertas), en resultados/escenarios/<nombre>/, sin tocar los
+#        datos del informe. Registra las condiciones pero no exige la máquina libre.
 set -eu
 cd "$(dirname "$0")"
 MODO="${1:-}"
+ESCENARIO=""
+if [[ "$MODO" == "--escenario" ]]; then
+  ESCENARIO="${2:?falta el nombre del escenario, p. ej. --escenario con-carga}"
+fi
 PY=.venv/bin/python
 FALLAS=0
 
@@ -25,6 +33,36 @@ OCUPADOS=$(ps -Aceo pcpu=,comm= -r | awk '$1 > 10 && $2 !~ /^(ps|awk|WindowServe
 if [[ -n "$OCUPADOS" ]]; then falla "hay procesos usando más del 10 % de un núcleo:"; print "$OCUPADOS"; else bien "ningún proceso pesado"; fi
 
 if [[ "$MODO" == "--revisar" ]]; then exit $((FALLAS > 0)); fi
+if [[ -n "$ESCENARIO" ]]; then
+  DESTINO="resultados/escenarios/$ESCENARIO"
+  mkdir -p "$DESTINO"
+  INICIO=$(date "+%Y-%m-%d %H:%M:%S")
+  {
+    print "Escenario: $ESCENARIO"
+    print "Inicio: $INICIO"
+    print "Código: commit $(git rev-parse --short HEAD 2>/dev/null || print 'sin git')"
+    print "Condiciones que fallaron al empezar: $FALLAS (en un escenario no se exigen)"
+    print "Carga: $(uptime)"
+    pmset -g batt | head -1
+    pmset -g | grep lowpowermode || true
+    print "Aplicaciones abiertas: $(lsappinfo visibleProcessList | grep -o '"[^"]*"' | tr -d '"' | paste -sd, -)"
+    print "Procesos con más CPU:"
+    ps -Aceo pcpu=,comm= -r | head -12
+  } > "$DESTINO/condiciones.txt"
+  caffeinate -dims -w $$ &
+  $PY -m proyecto.experimento --carpeta "$DESTINO"
+  {
+    print "\nFin: $(date '+%Y-%m-%d %H:%M:%S')"
+    print "Carga: $(uptime)"
+    print "Aplicaciones abiertas: $(lsappinfo visibleProcessList | grep -o '"[^"]*"' | tr -d '"' | paste -sd, -)"
+    print "Procesos con más CPU:"
+    ps -Aceo pcpu=,comm= -r | head -12
+    print "Sueños de la máquina desde el inicio (vacío = ninguno):"
+    pmset -g log | awk -v i="$INICIO" 'substr($0, 1, 19) >= i' | grep -E "Entering Sleep|Wake from" || true
+  } >> "$DESTINO/condiciones.txt"
+  print "\nListo: $DESTINO (los datos del informe no se tocaron)"
+  exit 0
+fi
 if (( FALLAS > 0 )) && [[ "$MODO" != "--forzar" ]]; then
   print "\nNo se midió nada. Corrige lo marcado con ✗ o usa --forzar."
   exit 1
