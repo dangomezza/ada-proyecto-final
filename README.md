@@ -11,7 +11,7 @@ gráficas). Sustentación en la semana 16 (7 al 11 de diciembre).
 partir un multiconjunto de enteros positivos en dos subconjuntos de suma exactamente igual?
 {1, 2, 3, 4} → sí; {1, 2, 5} → no. Enunciado y convenciones en `proyecto/problema.py`.
 
-> **Estado:** 289 pruebas aprobadas, incluidas 128 por propiedades. Los datos del experimento principal
+> **Estado:** 318 pruebas aprobadas, incluidas 128 por propiedades. Los datos del experimento principal
 > (dos familias, 1000 instancias por tamaño) y de los complementos de memoria, operaciones y ruido están en `resultados/`, y el
 > informe es `Proyecto Final - Daniel Gómez.pdf`.
 
@@ -32,9 +32,10 @@ proyecto/
     __init__.py        ESTRATEGIAS: el registro que leen las pruebas y el medidor
     fuerza_bruta.py  programacion_dinamica.py  backtracking.py  karmarkar_karp.py
   instancias.py        lotes aleatorios reproducibles (semilla maestra -> una semilla por instancia)
-  medir.py             corre todo con el Timer y escribe un CSV en ms (+ .json con la máquina)
+  medir.py             corre todo con el Timer, en orden aleatorio con semilla fija, y escribe un CSV en ms (+ .json)
   experimento.py       el experimento del informe: dos familias, un solo comando
   contraste.py         crecimiento medido frente al teórico (bootstrap) y prueba de la razón
+  aproximacion.py      error relativo de Karmarkar-Karp por instancia, con un oráculo exacto (encuentro a mitad o bits)
   recursos.py          experimento complementario: memoria (tracemalloc) y operaciones básicas
   ruido.py             experimento complementario: repeticiones, costo del Timer, orden al azar
   lenguaje_c.py        las mismas instancias con las estrategias en C, frente a Python
@@ -51,6 +52,7 @@ tests/
   test_recursos.py     que los contadores de operaciones y la medición de memoria digan la verdad
   test_lenguaje_c.py   que C responda lo mismo que Python y que se emparejen bien
   test_contraste_y_ruido.py  el bootstrap, las fórmulas y el resumen de las repeticiones
+  test_aproximacion.py el oráculo contra fuerza bruta, el error relativo y la corroboración de las exactas
 resultados/
   dificil/             números de 1 a 2^n: tiempos.csv, resumen, significancia, aciertos,
                        recursos.csv, ruido.csv, tablas .tex y gráficas
@@ -75,7 +77,7 @@ Los comandos usan CPython 3.14.4, como en el experimento. Para Python 3.10 o 3.1
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-exactas.txt     # las mismas versiones del informe
-.venv/bin/python -m pytest                            # las 289 pruebas
+.venv/bin/python -m pytest                            # las 318 pruebas
 .venv/bin/python -m proyecto.experimento --analizar   # rehace estadística, tablas y gráficas desde los CSV
 .venv/bin/python -m proyecto.recursos --analizar      # lo mismo para memoria y operaciones
 .venv/bin/python -m proyecto.ruido --analizar         # y para las repeticiones

@@ -5,7 +5,8 @@ El experimento del informe, completo y reproducible con un solo comando:
     python -m proyecto.experimento --analizar # solo resume y grafica lo ya medido
 
 Analizar es: estadística (proyecto.estadisticas), gráficas (proyecto.graficas),
-tablas (proyecto.tablas) y contraste con la teoría (proyecto.contraste).
+tablas (proyecto.tablas), contraste con la teoría (proyecto.contraste) y error
+relativo de la aproximada frente a un oráculo exacto (proyecto.aproximacion).
 
 Dos familias de instancias, porque la dificultad de Partition no depende solo
 de n sino también del tamaño de los números (Mertens, 1998; Hayes, 2002):
@@ -27,7 +28,7 @@ previa con 5 instancias por tamaño (1-dic).
 import argparse
 from pathlib import Path
 
-from . import contraste, estadisticas, graficas, tablas
+from . import aproximacion, contraste, estadisticas, graficas, tablas
 from .estrategias import ESTRATEGIAS
 from .instancias import generar_lote
 from .medir import con_topes, generador_con_maximo, medir
@@ -74,6 +75,7 @@ def analizar(nombre, familia):
     graficas.main([str(ruta), "--titulo", familia["titulo"]])
     tablas.main([str(ruta.parent)])
     contraste.main([str(ruta.parent)])
+    aproximacion.main([str(ruta.parent)])
 
 
 def main(argv=None):
