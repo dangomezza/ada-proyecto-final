@@ -136,8 +136,8 @@ def diferencia_optima(instancia, metodo=None):
     Los dos métodos son independientes de las estrategias del experimento:
     ninguno comparte código con ellas. Cuando caben los dos, se elige por el
     costo estimado: 2^(n/2)·n sumas contra n·S/128 palabras. En la familia
-    difícil (S cerca de n·2^(n-1)) gana siempre el encuentro a mitad; en la
-    fácil (S hasta 100 000), la programación dinámica.
+    difícil gana el encuentro a mitad casi siempre desde n = 10; en la fácil,
+    los bits desde n = 15. Con n menor se reparten.
     """
     numeros = tuple(instancia)
     if any(a < 0 for a in numeros):
