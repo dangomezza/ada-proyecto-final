@@ -1,12 +1,14 @@
 r"""
 El mismo experimento medido en otras condiciones, comparado con la corrida oficial.
 
-    python -m proyecto.escenarios      # compara cada escenario de resultados/escenarios/
+    python -m proyecto.escenarios                  # cada escenario de resultados/escenarios/
+    python -m proyecto.escenarios --repeticiones   # cada repetición de resultados/repeticiones/
 
 Un escenario es una carpeta resultados/escenarios/<nombre>/ con la misma
 estructura que resultados/: <familia>/tiempos.csv y tiempos.json. La dejan
 
     ./correr_experimento.sh --escenario con-carga                    # este Mac, con carga
+    ./correr_experimento.sh --repeticion segunda                     # este Mac, libre otra vez
     python -m proyecto.experimento --carpeta resultados/escenarios/colab   # colab/medir_en_colab.ipynb
 
 No se vuelve a medir nada: se leen los CSV. Como las instancias salen de
@@ -18,12 +20,22 @@ semilla y las mismas respuestas (valor y diferencia). Las estrategias son
 deterministas, así que una respuesta distinta quiere decir que se midió con
 otro código o con otras instancias, y entonces los tiempos no son comparables.
 
-Escribe en resultados/escenarios/:
+Una repetición (--repeticiones) es lo mismo con otro propósito: la misma
+medición en las mismas condiciones, para ver cuánto cambian los tiempos de una
+corrida a otra. Se compara igual; solo cambian los rótulos («repetición», «primera
+corrida») y la carpeta, resultados/repeticiones/.
+
+Escribe en resultados/escenarios/ (o resultados/repeticiones/):
 - comparacion.csv: por escenario, familia, n y estrategia (COLUMNAS):
   · mediana_oficial_ms y mediana_escenario_ms: la mediana de cada corrida;
+  · diferencia_relativa: mediana_escenario / mediana_oficial - 1. 0,05 quiere
+    decir que la mediana del escenario fue un 5 % más alta;
   · mediana_cociente, q1_cociente, q3_cociente: la mediana y los cuartiles de
     t_escenario / t_oficial, instancia por instancia. 2 quiere decir que en el
     escenario la instancia típica tardó el doble;
+  · ic_bajo_cociente, ic_alto_cociente: un intervalo de confianza del 95 % para
+    esa mediana de los cocientes, con estadísticos de orden (intervalo_mediana):
+    no supone ninguna distribución y no usa azar, así que sale siempre igual;
   · porcentaje_mas_lenta: en qué porcentaje de las instancias el escenario
     tardó más que la corrida oficial;
   · p_signos: la prueba de signos sobre esas diferencias
@@ -32,12 +44,14 @@ Escribe en resultados/escenarios/:
   · cv_oficial y cv_escenario: el coeficiente de variación (desviación / media)
     de los tiempos de cada corrida, para ver si la carga aumenta la dispersión.
 - tabla_escenarios.tex: el cociente mediano por familia, n, escenario y estrategia.
+- tabla_intervalos_<escenario>.tex: el cociente mediano con su intervalo del 95 %.
 - tabla_maquinas.tex: la máquina de cada corrida y cuánto duró cada familia.
 - graficas/escenarios.pdf (y .png): el cociente mediano contra n.
 """
 
 import argparse
 import json
+import math
 import statistics
 import sys
 from collections import defaultdict
@@ -56,9 +70,11 @@ from .estadisticas import escribir_csv, leer_tiempos, prueba_de_signos  # noqa: 
 from .experimento import CARPETA, FAMILIAS  # noqa: E402
 
 ESCENARIOS = CARPETA / "escenarios"
+REPETICIONES = CARPETA / "repeticiones"
 COLUMNAS = ["escenario", "familia", "n", "estrategia", "pares",
-            "mediana_oficial_ms", "mediana_escenario_ms",
-            "mediana_cociente", "q1_cociente", "q3_cociente",
+            "mediana_oficial_ms", "mediana_escenario_ms", "diferencia_relativa",
+            "mediana_cociente", "ic_bajo_cociente", "ic_alto_cociente",
+            "q1_cociente", "q3_cociente",
             "porcentaje_mas_lenta", "p_signos", "cv_oficial", "cv_escenario"]
 NOMBRE_FAMILIA = {"dificil": "difícil", "facil": "fácil"}
 DESCRIPCION = {"dificil": r"números de hasta $n$ bits", "facil": "números de 1 a 1000"}
@@ -66,6 +82,17 @@ DESCRIPCION = {"dificil": r"números de hasta $n$ bits", "facil": "números de 1
 TRAZOS = ["-", "--", ":", "-."]
 REFERENCIA = "#9a9a9a"   # la línea en 1: gris, para no confundirla con el trazo de un escenario
 EJEMPLOS = 3      # cuántos casos se muestran en un mensaje de error
+CONFIANZA = 0.95
+# Los rótulos de la tabla de máquinas y de la figura: escenario (otras condiciones) o
+# repetición (las mismas condiciones, otra vez).
+ROTULOS = {
+    False: {"oficial": "oficial", "corrida": "escenario «{}»",
+            "eje": "tiempo del escenario / oficial",
+            "referencia": "1 = igual que la corrida oficial"},
+    True: {"oficial": "primera", "corrida": "repetición «{}»",
+           "eje": "tiempo de la repetición / primera",
+           "referencia": "1 = igual que la primera corrida"},
+}
 
 
 def descubrir(carpeta=ESCENARIOS):
@@ -177,6 +204,34 @@ def _cv(datos):
     return statistics.stdev(datos) / media
 
 
+def intervalo_mediana(datos, confianza=CONFIANZA):
+    """
+    Intervalo de confianza para la mediana con estadísticos de orden.
+
+    Con m datos ordenados x(1) ≤ … ≤ x(m), cuántos quedan por debajo de la
+    mediana verdadera sigue una binomial (m, 1/2), sea cual sea la distribución.
+    Se toma el r más grande con P(B ≤ r - 1) ≤ (1 - confianza) / 2 y el
+    intervalo es [x(r), x(m - r + 1)], que cubre la mediana con probabilidad
+    1 - 2 P(B ≤ r - 1) ≥ confianza. Con muy pocos datos (r = 0) no hay intervalo
+    con esa confianza y se devuelven el mínimo y el máximo.
+
+    Retorna:
+    tuple: (bajo, alto).
+    """
+    x = sorted(datos)
+    m = len(x)
+    if m == 0:
+        raise ValueError("intervalo_mediana: no hay datos")
+    limite = (1 - confianza) / 2 * 2 ** m      # en enteros, para que m grande no pierda precisión
+    acumulado, r = 0, 0
+    while r < m and acumulado + math.comb(m, r) <= limite:
+        acumulado += math.comb(m, r)
+        r += 1
+    if r == 0:
+        return x[0], x[-1]
+    return x[r - 1], x[m - r]
+
+
 def comparar(pares, escenario="", familia=""):
     """
     Resume las parejas de emparejar() por n y estrategia.
@@ -198,12 +253,18 @@ def comparar(pares, escenario="", familia=""):
         nuevos = [t for _, t in tiempos]
         cocientes = [e / o for o, e in tiempos if o > 0]
         q1, q3 = _cuartiles(cocientes)
+        bajo, alto = intervalo_mediana(cocientes)
+        mediana_oficial = statistics.median(oficiales)
+        mediana_nueva = statistics.median(nuevos)
         salida.append({
             "escenario": escenario, "familia": familia, "n": n, "estrategia": estrategia,
             "pares": len(tiempos),
-            "mediana_oficial_ms": statistics.median(oficiales),
-            "mediana_escenario_ms": statistics.median(nuevos),
+            "mediana_oficial_ms": mediana_oficial,
+            "mediana_escenario_ms": mediana_nueva,
+            "diferencia_relativa": (mediana_nueva / mediana_oficial - 1
+                                    if mediana_oficial > 0 else float("nan")),
             "mediana_cociente": statistics.median(cocientes),
+            "ic_bajo_cociente": bajo, "ic_alto_cociente": alto,
             "q1_cociente": q1, "q3_cociente": q3,
             "porcentaje_mas_lenta": 100 * sum(e > o for o, e in tiempos) / len(tiempos),
             "p_signos": prueba_de_signos([e - o for o, e in tiempos]),
@@ -274,6 +335,44 @@ def tabla_escenarios(filas):
                     fila.append("" if x is None else tablas.numero(x))
             cuerpo.append(fila)
     lineas += tablas._cuerpo(cuerpo, range(1, total))
+    lineas += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(lineas)
+
+
+def tabla_intervalos(filas, escenario):
+    """
+    El cociente mediano de un escenario con su intervalo del 95 %: una fila por
+    familia y n, una columna por estrategia, «1,02 [1,01; 1,03]». Vacío donde la
+    estrategia no corrió.
+    """
+    estrategias = list(tablas.ABREVIADA)
+    celdas = {(f["familia"], int(f["n"]), f["estrategia"]): f
+              for f in filas if f["escenario"] == escenario}
+    total = 1 + len(estrategias)
+    lineas = [tablas.CIFRAS, r"\begin{tabular}{r" + " c" * len(estrategias) + "}", r"\toprule",
+              "$n$ & " + " & ".join(tablas.ABREVIADA[e] for e in estrategias) + r" \\",
+              r"\midrule"]
+    cuerpo = []
+    for familia in FAMILIAS:
+        tamanos = sorted({n for (fam, n, _) in celdas if fam == familia})
+        if not tamanos:
+            continue
+        if cuerpo:
+            cuerpo.append(r"\addlinespace[4pt]")
+        titulo = f"familia {NOMBRE_FAMILIA.get(familia, familia)}"
+        if familia in DESCRIPCION:
+            titulo += f" ({DESCRIPCION[familia]})"
+        cuerpo.append(rf"\multicolumn{{{total}}}{{l}}{{{titulo}}} \\")
+        for n in tamanos:
+            fila = [str(n)]
+            for estrategia in estrategias:
+                f = celdas.get((familia, n, estrategia))
+                fila.append("" if f is None else
+                            f"{tablas.numero(f['mediana_cociente'], 4)} "
+                            f"[{tablas.numero(f['ic_bajo_cociente'], 4)}; "
+                            f"{tablas.numero(f['ic_alto_cociente'], 4)}]")
+            cuerpo.append(fila)
+    lineas += tablas._cuerpo(cuerpo, [])
     lineas += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lineas)
 
@@ -365,7 +464,7 @@ def _cociente(valor, _posicion=None):
     return f"{valor:g}".replace(".", ",")
 
 
-def graficar(filas, carpeta):
+def graficar(filas, carpeta, rotulos=ROTULOS[False]):
     """
     El cociente mediano t_escenario / t_oficial contra n, un panel por familia.
 
@@ -420,7 +519,7 @@ def graficar(filas, carpeta):
     eje.yaxis.set_major_locator(FixedLocator(_marcas_cociente(bajo, alto)))
     eje.yaxis.set_major_formatter(FuncFormatter(_cociente))
     eje.yaxis.set_minor_locator(NullLocator())
-    eje.set_ylabel("tiempo del escenario / oficial\n(mediana por instancia, escala log)")
+    eje.set_ylabel(rotulos["eje"] + "\n(mediana por instancia, escala log)")
 
     muestras = [Line2D([], [], color=graficas.estilo(e, estrategias)["color"],
                        marker=graficas.estilo(e, estrategias)["marcador"], markersize=4,
@@ -429,9 +528,9 @@ def graficar(filas, carpeta):
     figura.legend(handles=muestras, loc="outside upper center", ncols=len(muestras),
                   handlelength=2.2, columnspacing=1.4, handletextpad=0.5)
     trazos = [Line2D([], [], color=graficas.TINTA, linewidth=1.2, linestyle=trazo[e],
-                     label=f"escenario «{e}»") for e in escenarios]
+                     label=rotulos["corrida"].format(e)) for e in escenarios]
     trazos.append(Line2D([], [], color=REFERENCIA, linewidth=0.9,
-                         label="1 = igual que la corrida oficial"))
+                         label=rotulos["referencia"]))
     figura.legend(handles=trazos, loc="outside lower center", ncols=len(trazos),
                   handlelength=2.6, columnspacing=1.6, handletextpad=0.5)
     return graficas._guardar(figura, carpeta / "escenarios")[0]
@@ -443,18 +542,27 @@ def graficar(filas, carpeta):
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Compara cada escenario de resultados/escenarios/ con la corrida oficial.")
-    parser.add_argument("--carpeta", default=str(ESCENARIOS),
+    parser.add_argument("--repeticiones", action="store_true",
+                        help="compara las repeticiones de resultados/repeticiones/ (la misma "
+                             "medición en las mismas condiciones) en vez de los escenarios")
+    parser.add_argument("--carpeta", default=None,
                         help="dónde están los escenarios y dónde se escribe la comparación "
-                             "(por defecto resultados/escenarios)")
+                             "(por defecto resultados/escenarios, o resultados/repeticiones)")
     parser.add_argument("--oficial", default=str(CARPETA),
                         help="la corrida oficial, con <familia>/tiempos.csv (por defecto resultados)")
     args = parser.parse_args(argv)
-    carpeta, oficial = Path(args.carpeta), Path(args.oficial)
+    rotulos = ROTULOS[args.repeticiones]
+    carpeta = Path(args.carpeta or (REPETICIONES if args.repeticiones else ESCENARIOS))
+    oficial = Path(args.oficial)
 
     nombres = descubrir(carpeta)
     if not nombres:
-        print(f"No hay escenarios en {carpeta}/. Se mide uno con "
-              "./correr_experimento.sh --escenario <nombre> o con colab/medir_en_colab.ipynb.")
+        if args.repeticiones:
+            print(f"No hay repeticiones en {carpeta}/. Se mide una con "
+                  "./correr_experimento.sh --repeticion <etiqueta>.")
+        else:
+            print(f"No hay escenarios en {carpeta}/. Se mide uno con "
+                  "./correr_experimento.sh --escenario <nombre> o con colab/medir_en_colab.ipynb.")
         return 0
 
     filas = []
@@ -468,20 +576,25 @@ def main(argv=None):
     ruta = carpeta / "tabla_escenarios.tex"
     ruta.write_text(tabla_escenarios(filas) + "\n", encoding="utf-8")
     escritos.append(ruta)
+    for nombre in nombres:
+        ruta = carpeta / f"tabla_intervalos_{nombre}.tex"
+        ruta.write_text(tabla_intervalos(filas, nombre) + "\n", encoding="utf-8")
+        escritos.append(ruta)
     ruta = carpeta / "tabla_maquinas.tex"
-    corridas = [("oficial", leer_maquina(oficial))]
+    corridas = [(rotulos["oficial"], leer_maquina(oficial))]
     corridas += [(n, leer_maquina(carpeta / n)) for n in nombres]
     ruta.write_text(tabla_maquinas(corridas) + "\n", encoding="utf-8")
     escritos.append(ruta)
-    pdf = graficar(filas, carpeta / "graficas")
+    pdf = graficar(filas, carpeta / "graficas", rotulos)
     escritos += [pdf, pdf.with_suffix(".png")]
 
-    print(f"{'escenario':<14}{'familia':<9}{'n':>4}  {'estrategia':<23}{'cociente':>9}"
-          f"{'Q1-Q3':>13}{'% más lenta':>13}{'CV ofic.':>10}{'CV esc.':>9}")
+    print(f"{'escenario':<14}{'familia':<9}{'n':>4}  {'estrategia':<23}{'dif. med.':>10}"
+          f"{'cociente':>9}{'IC 95 %':>14}{'% más lenta':>13}{'p signos':>10}")
     for f in filas:
         print(f"{f['escenario']:<14}{f['familia']:<9}{f['n']:>4}  {f['estrategia']:<23}"
-              f"{f['mediana_cociente']:>9.3f}{f['q1_cociente']:>7.2f}-{f['q3_cociente']:<5.2f}"
-              f"{f['porcentaje_mas_lenta']:>13.1f}{f['cv_oficial']:>10.3f}{f['cv_escenario']:>9.3f}")
+              f"{100 * f['diferencia_relativa']:>+9.1f}%"
+              f"{f['mediana_cociente']:>9.3f}{f['ic_bajo_cociente']:>8.3f}-{f['ic_alto_cociente']:<5.3f}"
+              f"{f['porcentaje_mas_lenta']:>13.1f}{f['p_signos']:>10.2g}")
     for ruta in escritos:
         print(f"Escrita {ruta}")
     return 0

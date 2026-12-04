@@ -44,18 +44,17 @@ logging.getLogger("fontTools").setLevel(logging.ERROR)
 # Ancho del texto del informe: A4 (21 cm) menos 2,3 cm de margen a cada lado.
 ANCHO = 16.4 / 2.54
 
-# Paleta categórica de cuatro colores, validada con un validador de paletas
-# (OKLab, simulación de daltonismo) comparando TODAS las parejas (en la gráfica de medianas cualquier
-# línea puede quedar junto a cualquier otra): separación con daltonismo
-# (protanopia, deuteranopia) ΔE ≥ 13 en la peor pareja y ΔE ≥ 24 con visión
-# normal. El amarillo queda por debajo de 3:1 de contraste con el blanco: por
-# eso cada línea lleva además su nombre al final y su marcador propio, y las
-# cifras están en las tablas.
+# Paleta categórica de cuatro colores, en la familia del informe (azul, morado, verde y
+# naranja, 4-dic), validada en OKLab comparando TODAS las parejas, también con daltonismo
+# simulado (protanopia, deuteranopia): ΔE ≥ 13 en la peor pareja con daltonismo y ≥ 21 con
+# visión normal. Todas pasan de 3:1 de contraste con el blanco (el naranja, 3,1:1; el amarillo
+# de antes se quedaba en 2,2:1). Cada línea lleva además su nombre al final y su marcador
+# propio, y las cifras están en las tablas.
 ESTILO = {
-    "fuerza bruta": {"color": "#2a78d6", "marcador": "o"},
-    "programación dinámica": {"color": "#d55181", "marcador": "s"},
-    "backtracking": {"color": "#008300", "marcador": "^"},
-    "Karmarkar-Karp": {"color": "#eda100", "marcador": "D"},
+    "fuerza bruta": {"color": "#173e82", "marcador": "o"},
+    "programación dinámica": {"color": "#a04ebc", "marcador": "s"},
+    "backtracking": {"color": "#166932", "marcador": "^"},
+    "Karmarkar-Karp": {"color": "#e27312", "marcador": "D"},
 }
 OTROS = ["#6250d6", "#e34948", "#1baf7a", "#8c8c8c"]
 TINTA = "#1e2430"          # el color del texto del informe

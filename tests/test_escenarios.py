@@ -9,6 +9,7 @@ Usan CSV de juguete escritos en tmp_path, con la forma de los de medir.py.
 
 import csv
 import json
+import math
 import random
 import statistics
 
@@ -93,6 +94,35 @@ def test_cociente_calculado_a_mano(datos):
     assert kk["cv_escenario"] == pytest.approx(kk["cv_oficial"])
     assert kk["p_signos"] == pytest.approx(2 / 2 ** 4)          # 4 de 4 más lentas
     assert (bt["escenario"], bt["familia"], bt["pares"]) == ("prueba", "facil", 4)
+    assert bt["diferencia_relativa"] == pytest.approx(2.0 / 1.5 - 1)  # medianas 2 y 1,5
+    assert kk["diferencia_relativa"] == pytest.approx(2.0)
+    # Con 4 datos no hay intervalo del 95 % (el más ancho cubre 1 - 2/16 = 87,5 %):
+    # se devuelven el mínimo y el máximo.
+    assert (bt["ic_bajo_cociente"], bt["ic_alto_cociente"]) == pytest.approx((0.5, 4.0))
+
+
+def test_intervalo_de_la_mediana_como_en_las_tablas():
+    # Con 10 datos el intervalo del 95 % es [x(2), x(9)] (cobertura 97,9 %); con 1000,
+    # [x(469), x(532)]. El orden de llegada no importa.
+    assert escenarios.intervalo_mediana(list(range(10, 0, -1))) == (2, 9)
+    assert escenarios.intervalo_mediana(list(range(1, 1001))) == (469, 532)
+    # Con 6 datos ya se puede: P(B ≤ 0) = 1/64 ≤ 0,025, y queda [x(1), x(6)].
+    assert escenarios.intervalo_mediana([3, 1, 2, 6, 5, 4]) == (1, 6)
+    assert escenarios.intervalo_mediana([7.0]) == (7.0, 7.0)
+    with pytest.raises(ValueError):
+        escenarios.intervalo_mediana([])
+
+
+def test_intervalo_cubre_la_mediana_al_menos_el_95_por_ciento():
+    # Datos de una exponencial (asimétrica, mediana ln 2): de 2000 muestras de 50,
+    # el intervalo debe contener la mediana verdadera en el 95 % o más.
+    azar = random.Random(7)
+    mediana = math.log(2)
+    aciertos = 0
+    for _ in range(2000):
+        bajo, alto = escenarios.intervalo_mediana([azar.expovariate(1) for _ in range(50)])
+        aciertos += bajo <= mediana <= alto
+    assert aciertos / 2000 >= 0.95
 
 
 def test_error_si_cambia_una_respuesta(tmp_path):
@@ -189,6 +219,27 @@ def test_cli_avisa_si_no_son_las_mismas_instancias(tmp_path):
              [dict(f, semilla=1) for f in escenario_de(OFICIAL)])
     with pytest.raises(SystemExit, match="escenario «malo», familia «facil»"):
         escenarios.main(["--carpeta", str(oficial / "escenarios"), "--oficial", str(oficial)])
+
+
+def test_cli_repeticiones(tmp_path, capsys):
+    maquina = {"plataforma": "macOS-27.2-arm64", "procesador": "Apple M5", "nucleos": 10,
+               "memoria_gb": 16.0, "python": "3.14.4"}
+    oficial = tmp_path / "resultados"
+    escribir(oficial / "facil" / "tiempos.csv", OFICIAL, maquina)
+    carpeta = oficial / "repeticiones"
+    assert escenarios.main(["--repeticiones", "--carpeta", str(carpeta),
+                            "--oficial", str(oficial)]) == 0
+    assert "No hay repeticiones" in capsys.readouterr().out
+
+    escribir(carpeta / "segunda" / "facil" / "tiempos.csv", escenario_de(OFICIAL), maquina)
+    assert escenarios.main(["--repeticiones", "--carpeta", str(carpeta),
+                            "--oficial", str(oficial)]) == 0
+    capsys.readouterr()
+    maquinas = (carpeta / "tabla_maquinas.tex").read_text(encoding="utf-8")
+    assert "primera & macOS" in maquinas and "segunda & macOS" in maquinas
+    intervalos = (carpeta / "tabla_intervalos_segunda.tex").read_text(encoding="utf-8")
+    assert "5 &  &  & 1{,}500 [0{,}5000; 4] & 3{,}000 [3{,}000; 3{,}000]" in intervalos
+    assert not (oficial / "escenarios").exists()       # la de escenarios no se toca
 
 
 def test_duracion_legible():

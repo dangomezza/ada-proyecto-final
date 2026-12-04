@@ -11,7 +11,7 @@ gráficas). Sustentación en la semana 16 (7 al 11 de diciembre).
 partir un multiconjunto de enteros positivos en dos subconjuntos de suma exactamente igual?
 {1, 2, 3, 4} → sí; {1, 2, 5} → no. Enunciado y convenciones en `proyecto/problema.py`.
 
-> **Estado:** 330 pruebas aprobadas, incluidas 128 por propiedades. Los datos del experimento principal
+> **Estado:** 333 pruebas aprobadas, incluidas 128 por propiedades. Los datos del experimento principal
 > (dos familias, 1000 instancias por tamaño, medidas el 4-dic con la máquina libre) y de los complementos de memoria,
 > operaciones, ruido, C y error relativo están en `resultados/`; una medición en otras condiciones, en
 > `resultados/escenarios/`. El
@@ -82,7 +82,7 @@ Los comandos usan CPython 3.14.4, como en el experimento. Para Python 3.10 o 3.1
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-exactas.txt     # las mismas versiones del informe
-.venv/bin/python -m pytest                            # las 330 pruebas
+.venv/bin/python -m pytest                            # las 333 pruebas
 .venv/bin/python -m proyecto.experimento --analizar   # rehace estadística, tablas y gráficas desde los CSV
 .venv/bin/python -m proyecto.recursos --analizar      # lo mismo para memoria y operaciones
 .venv/bin/python -m proyecto.ruido --analizar         # y para las repeticiones
@@ -143,9 +143,27 @@ que se descomprime en `resultados/escenarios/`. Después, para compararlos con l
 
 Comprueba que cada escenario tenga las mismas instancias y las mismas respuestas que la corrida
 oficial y escribe en `resultados/escenarios/` `comparacion.csv` (por escenario, familia, n y
-estrategia: medianas, cociente por instancia escenario/oficial con sus cuartiles, porcentaje de
-instancias más lentas y coeficiente de variación de cada corrida), `tabla_escenarios.tex`,
-`tabla_maquinas.tex` y `graficas/escenarios.pdf`.
+estrategia: medianas de cada corrida y su diferencia relativa, cociente por instancia
+escenario/oficial con un intervalo del 95 % y sus cuartiles, prueba de signos pareada, porcentaje
+de instancias más lentas y coeficiente de variación de cada corrida), `tabla_escenarios.tex`,
+`tabla_intervalos_<nombre>.tex`, `tabla_maquinas.tex` y `graficas/escenarios.pdf`.
+
+## Repetir la medición en las mismas condiciones
+
+Para saber cuánto cambian los tiempos de una corrida a otra, el experimento principal se repite con
+la máquina igual de libre que el 4-dic (reiniciada, conectada, sin bajo consumo, solo la app de
+Claude abierta y sin sesiones trabajando). El script exige esas condiciones y, si una falla, no
+mide. La repetición queda en `resultados/repeticiones/<etiqueta>/` con su propio `condiciones.txt`;
+`resultados/dificil` y `resultados/facil` no se tocan. Tarda unos 5 minutos y al terminar compara
+las dos corridas:
+
+```bash
+./correr_experimento.sh --repeticion segunda
+```
+
+La comparación (la misma de los escenarios, con rótulos de repetición) queda en
+`resultados/repeticiones/`. Se puede rehacer sin medir con
+`.venv/bin/python -m proyecto.escenarios --repeticiones`.
 
 ## Para añadir una estrategia
 

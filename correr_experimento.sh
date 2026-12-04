@@ -7,12 +7,31 @@
 #        mide solo el experimento principal en otras condiciones (por ejemplo, con
 #        aplicaciones abiertas), en resultados/escenarios/<nombre>/, sin tocar los
 #        datos del informe. Registra las condiciones pero no exige la máquina libre.
+#   ./correr_experimento.sh --repeticion segunda
+#        repite el experimento principal en las MISMAS condiciones que el del informe
+#        (las exige todas y, si una falla, no mide), en resultados/repeticiones/<etiqueta>/,
+#        con su propio condiciones.txt. No toca resultados/dificil ni resultados/facil:
+#        la corrida del informe sigue siendo la primera hasta comparar las dos con
+#            .venv/bin/python -m proyecto.escenarios --repeticiones
+#        Unos 5 minutos en este Mac (el principal del 4-dic: 15:57-16:02).
 set -eu
 cd "$(dirname "$0")"
 MODO="${1:-}"
 ESCENARIO=""
 if [[ "$MODO" == "--escenario" ]]; then
   ESCENARIO="${2:?falta el nombre del escenario, p. ej. --escenario con-carga}"
+fi
+REPETICION=""
+if [[ "$MODO" == "--repeticion" ]]; then
+  REPETICION="${2:?falta la etiqueta, p. ej. --repeticion segunda}"
+  if [[ ! "$REPETICION" =~ '^[A-Za-z0-9_-]+$' ]]; then
+    print "La etiqueta solo puede llevar letras sin tilde, números, - y _: «$REPETICION» no sirve."
+    exit 1
+  fi
+  if [[ -e "resultados/repeticiones/$REPETICION" ]]; then
+    print "Ya existe resultados/repeticiones/$REPETICION: elige otra etiqueta, para no pisar esa corrida."
+    exit 1
+  fi
 fi
 PY=.venv/bin/python
 FALLAS=0
@@ -63,16 +82,15 @@ if [[ -n "$ESCENARIO" ]]; then
   print "\nListo: $DESTINO (los datos del informe no se tocaron)"
   exit 0
 fi
+if (( FALLAS > 0 )) && [[ -n "$REPETICION" ]]; then
+  print "\nNo se midió nada. La repetición exige las mismas condiciones que la corrida del informe:"
+  print "corrige lo marcado con ✗ y vuelve a lanzarla."
+  exit 1
+fi
 if (( FALLAS > 0 )) && [[ "$MODO" != "--forzar" ]]; then
   print "\nNo se midió nada. Corrige lo marcado con ✗ o usa --forzar."
   exit 1
 fi
-
-INICIO=$(date "+%Y-%m-%d %H:%M:%S")
-RESPALDO=".respaldos/resultados-$(date +%Y-%m-%d_%H%M%S)"
-REGISTRO=resultados/condiciones.txt
-mkdir -p .respaldos
-cp -R resultados "$RESPALDO"
 
 estado() {
   print "Carga: $(uptime)"
@@ -82,6 +100,36 @@ estado() {
   print "Procesos con más CPU:"
   ps -Aceo pcpu=,comm= -r | head -8
 }
+suenos() {
+  print "Sueños de la máquina desde el inicio (vacío = ninguno):"
+  pmset -g log | awk -v i="$1" 'substr($0, 1, 19) >= i' | grep -E "Entering Sleep|Wake from" || true
+}
+
+if [[ -n "$REPETICION" ]]; then
+  DESTINO="resultados/repeticiones/$REPETICION"
+  mkdir -p "$DESTINO"
+  INICIO=$(date "+%Y-%m-%d %H:%M:%S")
+  {
+    print "Repetición: $REPETICION (misma medición que resultados/, en las mismas condiciones)"
+    print "Inicio: $INICIO"
+    print "Código: commit $(git rev-parse --short HEAD 2>/dev/null || print 'sin git')"
+    git status --short -- proyecto c correr_experimento.sh 2>/dev/null || true
+    print "Condiciones que fallaron al empezar: $FALLAS"
+    estado
+  } > "$DESTINO/condiciones.txt"
+  caffeinate -dims -w $$ &
+  $PY -m proyecto.experimento --carpeta "$DESTINO"
+  { print "\nFin: $(date '+%Y-%m-%d %H:%M:%S')"; estado; suenos "$INICIO"; } >> "$DESTINO/condiciones.txt"
+  $PY -m proyecto.escenarios --repeticiones
+  print "\nListo: $DESTINO y la comparación en resultados/repeticiones/ (los datos del informe no se tocaron)"
+  exit 0
+fi
+
+INICIO=$(date "+%Y-%m-%d %H:%M:%S")
+RESPALDO=".respaldos/resultados-$(date +%Y-%m-%d_%H%M%S)"
+REGISTRO=resultados/condiciones.txt
+mkdir -p .respaldos
+cp -R resultados "$RESPALDO"
 
 {
   print "Inicio: $INICIO"
@@ -105,7 +153,6 @@ $PY -m proyecto.recursos --analizar
 {
   print "\nFin: $(date '+%Y-%m-%d %H:%M:%S')"
   estado
-  print "Sueños de la máquina desde el inicio (vacío = ninguno):"
-  pmset -g log | awk -v i="$INICIO" 'substr($0, 1, 19) >= i' | grep -E "Entering Sleep|Wake from" || true
+  suenos "$INICIO"
 } >> "$REGISTRO"
 print "\nListo. Las condiciones quedaron en $REGISTRO y lo anterior en $RESPALDO"
