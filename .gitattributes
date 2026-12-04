@@ -1,0 +1,5 @@
+# Fuera del ZIP de la entrega (git archive): apuntes internos y el PDF, que se sube aparte.
+REQUISITOS.md export-ignore
+"Proyecto Final - Daniel G\303\263mez.pdf" export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore
