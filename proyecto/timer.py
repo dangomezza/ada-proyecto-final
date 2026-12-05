@@ -1,8 +1,7 @@
 """
-El instrumento de medición: la clase Timer del cuaderno de Aponte (clase del
-20-nov), copiada tal cual, como él pidió. Sale del tutorial de Real Python
-«Python Timer Functions: Three Ways to Monitor Your Code» (Geir Arne Hjelle),
-el mismo código que publica el paquete codetiming.
+El instrumento de medición: la clase Timer de Real Python, copiada sin
+cambios del tutorial «Python Timer Functions: Three Ways to Monitor Your Code»
+(Geir Arne Hjelle). Es el mismo código que publica el paquete codetiming.
 
 Por dentro usa time.perf_counter(): un reloj de alta resolución cuyo valor
 suelto no significa nada; lo que sirve es la resta entre dos lecturas, en
@@ -13,13 +12,12 @@ Las tres formas de usarla:
 2. context manager:   with Timer(name="f", logger=None): f(x)
 3. decorador:         @Timer(name="f", logger=None) sobre la definición de f
 
-El medidor del proyecto (proyecto/medir.py) usa la forma 1, por dos razones:
-- La estadística necesita CADA medición. Las formas 2 y 3 están pensadas para
-  acumular en Timer.timers, que guarda la SUMA de todas las mediciones con el
-  mismo nombre.
-- El decorador no sirve sobre una función recursiva (el backtracking): cada
-  llamada interna intenta arrancar el mismo reloj ya en marcha y salta
-  TimerError.
+El medidor del proyecto (proyecto/medir.py) usa la forma 1 porque la
+estadística necesita CADA medición: las formas 2 y 3 están pensadas para
+acumular en Timer.timers, que guarda la SUMA de todas las mediciones con el
+mismo nombre. (El decorador tampoco sirve sobre una función recursiva: cada
+llamada interna intentaría arrancar el mismo reloj ya en marcha y saltaría
+TimerError.)
 """
 
 import time

@@ -9,11 +9,10 @@ la tubería instancias -> CSV -> resumen -> gráficas funciona de punta a punta.
 
 import csv
 import json
+import math
 import random
 
 import pytest
-
-import math
 
 from proyecto.estadisticas import (aciertos, discrepancias, leer_tiempos, resumen,
                                    significancia, wilcoxon)
@@ -260,7 +259,7 @@ def test_graficas(csv_juguete, tmp_path):
         assert ruta.stat().st_size > 1000
 
 
-# --- El instrumento: las tres formas del Timer de la clase del 20-nov --------
+# --- El instrumento: las tres formas del Timer ------------------------------
 
 def test_timer_tres_formas():
     Timer.timers.clear()

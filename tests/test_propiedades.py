@@ -34,7 +34,6 @@ import sys
 
 import pytest
 
-from proyecto import problema
 from proyecto.estrategias import ESTRATEGIAS
 
 FUERZA_BRUTA = ESTRATEGIAS[0]

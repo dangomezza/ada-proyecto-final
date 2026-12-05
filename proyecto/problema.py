@@ -1,11 +1,11 @@
 """
 El problema del proyecto: PARTITION, versión de decisión.
 
-Enunciado (Aponte, correo del 15-nov-2026): «Determinar si un multiconjunto de
-enteros positivos A = {a1, …, an} se puede dividir en dos subconjuntos con sumas
-exactas e iguales».
+Enunciado: «Determinar si un multiconjunto de enteros positivos
+A = {a1, …, an} se puede dividir en dos subconjuntos con sumas exactas e
+iguales».
 
-Sus ejemplos:
+Ejemplos del enunciado:
 - {1, 2, 3, 4} -> sí: {1, 4} y {2, 3} suman 5 cada uno.
 - {1, 2, 5}    -> no: cada lado tendría que sumar 4, y el 5 solo ya se pasa.
 
@@ -19,8 +19,7 @@ Representación que comparten todas las estrategias:
     orden creciente; el resto va al segundo. Posiciones y no valores porque hay
     repetidos: en (3, 3) hay que decir cuál de los dos 3 va a cada lado.
     Es None cuando la respuesta es no; un «sí» siempre trae su partición, que
-    es lo que permite comprobarlo. Aponte (20-nov) dijo que es bueno
-    devolverla además del sí/no.
+    es lo que permite comprobarlo.
 
 Caso vacío: () da sí (dos subconjuntos vacíos, los dos suman 0).
 """

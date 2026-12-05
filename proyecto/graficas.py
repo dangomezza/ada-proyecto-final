@@ -45,10 +45,9 @@ logging.getLogger("fontTools").setLevel(logging.ERROR)
 ANCHO = 16.4 / 2.54
 
 # Paleta categórica de cuatro colores, en la familia del informe (azul, morado, verde y
-# naranja, 4-dic), validada en OKLab comparando TODAS las parejas, también con daltonismo
+# naranja), validada en OKLab comparando TODAS las parejas, también con daltonismo
 # simulado (protanopia, deuteranopia): ΔE ≥ 13 en la peor pareja con daltonismo y ≥ 21 con
-# visión normal. Todas pasan de 3:1 de contraste con el blanco (el naranja, 3,1:1; el amarillo
-# de antes se quedaba en 2,2:1). Cada línea lleva además su nombre al final y su marcador
+# visión normal. Todas pasan de 3:1 de contraste con el blanco (el naranja, 3,1:1). Cada línea lleva además su nombre al final y su marcador
 # propio, y las cifras están en las tablas.
 ESTILO = {
     "fuerza bruta": {"color": "#173e82", "marcador": "o"},

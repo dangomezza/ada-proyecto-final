@@ -13,7 +13,7 @@
 #        con su propio condiciones.txt. No toca resultados/dificil ni resultados/facil:
 #        la corrida del informe sigue siendo la primera hasta comparar las dos con
 #            .venv/bin/python -m proyecto.escenarios --repeticiones
-#        Unos 5 minutos en este Mac (el principal del 4-dic: 15:57-16:02).
+#        Unos 5 minutos en la máquina del informe.
 set -eu
 cd "$(dirname "$0")"
 MODO="${1:-}"
@@ -43,7 +43,7 @@ print "Condiciones de la máquina:"
 if pmset -g batt | grep -q "AC Power"; then bien "conectada a la corriente"; else falla "está en batería: conéctala"; fi
 if pmset -g | grep -Eq "lowpowermode +1"; then falla "modo de bajo consumo activo: apágalo"; else bien "sin modo de bajo consumo"; fi
 
-# Claude (la app de escritorio) se permite: desde su terminal se lanza este script.
+# Aplicaciones que la comprobación admite abiertas: Finder, Terminal y Claude.
 abiertas() { lsappinfo visibleProcessList | grep -o '"[^"]*"' | tr -d '"' | grep -vxE "Finder|Terminal|Claude" | paste -sd, - || true; }
 ABIERTAS=$(abiertas)
 if [[ -n "$ABIERTAS" ]]; then falla "cierra antes: $ABIERTAS"; else bien "sin otras aplicaciones abiertas"; fi
@@ -147,7 +147,7 @@ $PY -m proyecto.experimento
 $PY -m proyecto.ruido
 $PY -m proyecto.lenguaje_c
 # Memoria y operaciones no se cronometran ni dependen de la carga: recursos.csv se
-# rehízo aparte (4-dic, ya con Karmarkar-Karp). Aquí solo se une con los tiempos nuevos.
+# genera aparte (python -m proyecto.recursos). Aquí solo se une con los tiempos nuevos.
 $PY -m proyecto.recursos --analizar
 
 {

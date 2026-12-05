@@ -13,9 +13,9 @@ los dos lados. Escribe allí:
 - error_relativo_resumen.csv y tabla_error_relativo.tex: por n, mínimo,
   cuartiles, mediana, media, máximo y cuántas veces halló el óptimo.
 - corroboracion.csv: por n, cuántas instancias tuvieron 3, 2, 1 o 0 exactas
-  medidas y si su respuesta coincide con el oráculo (hallazgo M1 de la
-  auditoría: en n = 20, 22 y 24 de la familia difícil solo corre el
-  backtracking, y nada más lo confirmaba).
+  medidas y si su respuesta coincide con el oráculo (en n = 20, 22 y 24 de
+  la familia difícil solo corre el backtracking: sin el oráculo, nada más
+  confirmaría sus respuestas).
 - graficas/error_relativo.pdf (y .png).
 
 Qué estrategias son exactas y cuáles aproximadas se lee de tiempos.json (el

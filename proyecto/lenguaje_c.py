@@ -10,7 +10,6 @@ tabla_lenguajes.tex en la carpeta de cada familia.
 """
 
 import argparse
-import csv
 import json
 import statistics
 import subprocess

@@ -1,8 +1,7 @@
 """
-Resumen estadístico del CSV de tiempos: lo que pidió Aponte (16-oct, min 1:40):
-medianas, máximos, mínimos y desviación estándar, por estrategia y tamaño. Y
-lo que pidió en el minuto 1:41: ver si la diferencia entre dos estrategias «es
-estadísticamente significativa».
+Resumen estadístico del CSV de tiempos: medianas, máximos, mínimos y
+desviación estándar, por estrategia y tamaño, y una prueba de si la diferencia
+entre dos estrategias es estadísticamente significativa.
 
 Uso:
 
@@ -117,7 +116,7 @@ def wilcoxon(diferencias):
     Hipótesis nula: las diferencias (tiempo de A - tiempo de B, instancia por
     instancia) son simétricas alrededor de 0, es decir, ninguna de las dos es
     sistemáticamente más rápida. Se usa en vez de la t de Student porque los
-    tiempos no son normales: tienen colas largas (por eso Aponte pide medianas).
+    tiempos no son normales: tienen colas largas (por eso se resumen con medianas).
 
     Pasos:
     1. Se descartan las diferencias exactamente 0.

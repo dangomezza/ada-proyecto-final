@@ -12,19 +12,18 @@ instancias, está proyecto.experimento.
 
 Escribe resultados/a-medida/tiempos.csv (una fila por estrategia e instancia;
 se cambia con --salida) y, al lado, tiempos.json con la máquina, las versiones
-de Python y de las librerías y los parámetros, para poder comparar dos máquinas
-como sugirió Aponte. La carpeta por defecto no es la del experimento del
-informe, para no pisar sus datos.
+de Python y de las librerías y los parámetros, para poder comparar dos
+máquinas. La carpeta por defecto no es la del experimento del informe, para no
+pisar sus datos.
 
-Decisiones de medición (contrastadas con la clase del 20-nov):
-- El instrumento es la clase Timer de Aponte (proyecto/timer.py), en su forma
-  1, start/stop: se guarda CADA medición, no la suma acumulada de Timer.timers,
-  y sirve también para el backtracking, que es recursivo (con el decorador
-  saltaría TimerError). Por dentro usa time.perf_counter.
-- Tiempos en milisegundos, como pidió Aponte en el correo del 15-nov.
-- Todas las estrategias corren seguidas sobre la MISMA instancia (en la clase:
-  «las mismas listas para los dos algoritmos»), así un cambio de carga de la
-  máquina afecta a todas por igual y se pueden comparar por parejas.
+Decisiones de medición:
+- El instrumento es la clase Timer de Real Python (proyecto/timer.py), en su forma
+  1, start/stop: se guarda CADA medición, no la suma acumulada de Timer.timers.
+  Por dentro usa time.perf_counter.
+- Tiempos en milisegundos.
+- Todas las estrategias corren seguidas sobre la MISMA instancia, así un cambio
+  de carga de la máquina afecta a todas por igual y se pueden comparar por
+  parejas.
 - Con --semilla-orden el orden de medición es aleatorio (y reproducible): las
   instancias de todos los tamaños se barajan juntas y, dentro de cada
   instancia, sus estrategias corren seguidas en un orden barajado. Así una
@@ -32,7 +31,7 @@ Decisiones de medición (contrastadas con la clase del 20-nov):
   mismo tamaño ni sobre la misma estrategia. El CSV conserva el orden del lote
   y del registro; la columna «orden» dice en qué posición se midió cada fila.
 - Ninguna estrategia modifica la instancia (es una tupla), así que no hace
-  falta la copia que exigían los ordenamientos en el sitio del taller.
+  falta copiarla antes de cada llamado.
 - El recolector de basura se apaga mientras corre cada llamado (como hace
   timeit), para que una pausa suya no caiga dentro de un solo algoritmo.
 - Con --repeticiones r > 1 se guarda el mínimo de las r corridas, el que menos

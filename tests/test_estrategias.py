@@ -1,8 +1,8 @@
 """
-Pruebas de las estrategias, con la estructura del notebook de la subasta:
+Pruebas de las estrategias, en tres niveles:
 
-1. Pruebas diseñadas: casos escogidos a mano (bordes, trampas, los ejemplos de
-   Aponte), corridos con TODAS las estrategias gracias a parametrize.
+1. Pruebas diseñadas: casos escogidos a mano (bordes, trampas, los ejemplos del
+   enunciado), corridos con TODAS las estrategias gracias a parametrize.
 2. Verificación cruzada: todas las exactas dan la misma respuesta en casos
    medianos.
 3. Pruebas aleatorias: cientos de instancias pequeñas al azar; la fuerza bruta
@@ -24,9 +24,9 @@ from proyecto.instancias import generar_lote
 
 # Casos diseñados: (nombre, instancia, respuesta correcta).
 CASOS_PRUEBA = [
-    # Los dos ejemplos del enunciado de Aponte (correo del 15-nov).
-    ("aponte-1-2-3-4", (1, 2, 3, 4), True),     # {1,4} y {2,3}
-    ("aponte-1-2-5", (1, 2, 5), False),         # el 5 solo ya pasa de 4
+    # Los dos ejemplos del enunciado.
+    ("enunciado-1-2-3-4", (1, 2, 3, 4), True),  # {1,4} y {2,3}
+    ("enunciado-1-2-5", (1, 2, 5), False),      # el 5 solo ya pasa de 4
     # Bordes de tamaño.
     ("vacia", (), True),                        # dos lados vacíos, suman 0
     ("un-numero", (7,), False),
@@ -39,8 +39,8 @@ CASOS_PRUEBA = [
     ("par-todos-pares-mitad-impar", (2, 2, 2), False),   # mitad 3, todo es par
     ("par-sin-forma", (1, 1, 4), False),                 # mitad 3: 1+1 no llega, 4 se pasa
     ("uno-mayor-que-la-mitad", (1, 2, 10, 1), False),    # mitad 7, el 10 no cabe
-    ("par-dos-2-y-un-6", (2, 2, 6), False),              # Aponte 25-nov: mitad 5, nadie llega
-    # Trampa de interpretación (Aponte, 25-nov): quien busque «dos subconjuntos
+    ("par-dos-2-y-un-6", (2, 2, 6), False),              # mitad 5, nadie llega
+    # Trampa de interpretación: quien busque «dos subconjuntos
     # disjuntos de igual suma» sin usar todos responde sí con {1} y {1}.
     ("no-usar-todos", (1, 1, 5), False),
     # Repetidos (es un multiconjunto).

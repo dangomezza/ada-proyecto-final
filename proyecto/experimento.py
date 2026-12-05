@@ -24,7 +24,7 @@ de n sino también del tamaño de los números (Mertens, 1998; Hayes, 2002):
 Cada familia tiene sus topes de n: una estrategia exponencial se deja de correr
 cuando una sola instancia ya tarda del orden de un segundo (con 1000 instancias
 por tamaño, un tamaño más costaría decenas de minutos). Los topes salen de una medición
-previa con 5 instancias por tamaño (1-dic).
+previa con 5 instancias por tamaño.
 """
 
 import argparse
