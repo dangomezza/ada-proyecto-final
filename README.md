@@ -15,7 +15,7 @@ partir un multiconjunto de enteros positivos en dos subconjuntos de suma exactam
 > (dos familias, 1000 instancias por tamaño, medidas el 4-dic con la máquina libre) y de los complementos de memoria,
 > operaciones, ruido, C y error relativo están en `resultados/`; una medición en otras condiciones, en
 > `resultados/escenarios/`. El
-> informe, `Proyecto Final - Daniel Gómez.pdf`, se entrega aparte en Moodle.
+> informe, `Informe Proyecto Final - Daniel Gómez.pdf`, se entrega aparte en Moodle.
 
 | Estrategia | Tiempo | Espacio | ¿Siempre acierta? |
 |---|---|---|---|
