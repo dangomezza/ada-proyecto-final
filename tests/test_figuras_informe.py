@@ -74,39 +74,39 @@ def test_sin_csv_la_figura_se_omite(tmp_path):
     assert not (vacia / "graficas").exists() or not any((vacia / "graficas").iterdir())
 
 
-# ---------------------------------------------- las cifras coinciden con el informe
+# ------------------------------- las figuras coinciden con los resúmenes de la misma corrida
 
 @con_datos
 def test_bootstrap_da_el_intervalo_de_contraste_csv():
-    """La primera razón de FB en la familia difícil: 3,805 [3,792; 3,832], de n = 6 a 8."""
+    """La primera razón de FB en la familia difícil y su intervalo, los mismos de contraste.csv."""
     from proyecto.estadisticas import leer_tiempos
     filas = leer_tiempos(RESULTADOS / "dificil" / "tiempos.csv")
     a, b, observada, razones, bajo, alto = figuras_informe.razones_bootstrap(filas,
                                                                              "fuerza bruta")
     with (RESULTADOS / "dificil" / "contraste.csv").open(newline="", encoding="utf-8") as f:
         primera = next(csv.DictReader(f))
-    assert (a, b) == (int(primera["de_n"]), int(primera["a_n"])) == (6, 8)
+    assert (a, b) == (int(primera["de_n"]), int(primera["a_n"]))
     assert len(razones) == contraste.REMUESTREOS
     assert math.isclose(observada, float(primera["razon_medida"]), rel_tol=1e-12)
     assert math.isclose(bajo, float(primera["ic_bajo"]), rel_tol=1e-12)
     assert math.isclose(alto, float(primera["ic_alto"]), rel_tol=1e-12)
-    assert (round(observada, 3), round(bajo, 3), round(alto, 3)) == (3.805, 3.792, 3.832)
 
 
 @con_datos
-@pytest.mark.parametrize("a, b, mas, menos, empates", [
-    ("fuerza bruta", "programación dinámica", 452, 545, 3),
-    ("backtracking", "Karmarkar-Karp", 427, 555, 18),
+@pytest.mark.parametrize("a, b", [
+    ("fuerza bruta", "programación dinámica"),
+    ("backtracking", "Karmarkar-Karp"),
 ])
-def test_conteos_de_signos_coinciden_con_significancia(a, b, mas, menos, empates):
+def test_conteos_de_signos_coinciden_con_significancia(a, b):
     from proyecto.estadisticas import leer_tiempos
     filas = leer_tiempos(RESULTADOS / "dificil" / "tiempos.csv")
-    conteo = figuras_informe.conteo_signos(filas, a, b, 6)
-    assert conteo[:3] == (mas, menos, empates)
+    mas, menos, empates, p = figuras_informe.conteo_signos(filas, a, b, 6)
+    instancias = len({f["instancia"] for f in filas if f["n"] == 6})
+    assert mas + menos + empates == instancias
     with (RESULTADOS / "dificil" / "significancia.csv").open(newline="", encoding="utf-8") as f:
         fila = next(r for r in csv.DictReader(f) if (r["n"], r["a"], r["b"]) == ("6", a, b))
-    assert math.isclose(conteo[3], float(fila["p_signos"]), rel_tol=1e-9)
-    assert math.isclose(float(fila["porcentaje_a_mas_lenta"]), 100 * mas / 1000)
+    assert math.isclose(p, float(fila["p_signos"]), rel_tol=1e-9)
+    assert math.isclose(float(fila["porcentaje_a_mas_lenta"]), 100 * mas / instancias)
 
 
 # ------------------------------------------------------------ con datos sintéticos
@@ -149,6 +149,20 @@ def test_conteo_de_signos_sintetico():
     assert (mas, menos, empates) == (3, 1, 1)
     assert p == prueba_de_signos([1, 1, -1, 0, 4])
     assert figuras_informe.conteo_signos(filas, "A", "B", 8) is None
+
+
+@pytest.mark.parametrize("ta, tb", [(2, 1), (1, 2), (1, 1)])
+def test_figura_signos_con_unanimidad_o_todo_empatado(tmp_path, ta, tb):
+    """A siempre más lenta, siempre más rápida, o todo empatado: la figura se dibuja igual."""
+    with (tmp_path / "tiempos.csv").open("w", newline="", encoding="utf-8") as f:
+        escritor = csv.writer(f)
+        escritor.writerow(["instancia", "n", "semilla", "estrategia", "tiempo_ms", "valor",
+                           "diferencia", "orden"])
+        for i in range(20):
+            escritor.writerow([i, 6, i, "A", ta, "True", "", 2 * i])
+            escritor.writerow([i, 6, i, "B", tb, "True", "", 2 * i + 1])
+    ruta = figuras_informe.figura_signos(tmp_path, destino=tmp_path / "signos", casos=[("A", "B")])
+    assert ruta is not None
 
 
 def test_binomial_suma_uno_y_es_simetrica():

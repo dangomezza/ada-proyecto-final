@@ -20,7 +20,8 @@ instancias aleatorias, con estadística y gráficas). El análisis completo est�
 Todas tienen la misma interfaz: `resolver(instancia)` recibe una tupla de enteros positivos y devuelve
 `(valor, solucion)`. `valor` es `True` o `False`; `solucion` son las posiciones del primer lado, en orden creciente,
 o `None` si no hay partición. Karmarkar-Karp devuelve siempre su reparto, también cuando las sumas difieren, para
-medir qué tan cerca quedó.
+medir qué tan cerca quedó. La programación dinámica reserva una tabla de (n + 1)(S/2 + 1) casillas: con sumas enormes
+no cabe en memoria y Python lanza `MemoryError` u `OverflowError`, que no son un «no».
 
 ## Uso
 
@@ -29,7 +30,7 @@ Requiere Python 3.10 o posterior. Los datos del informe se midieron con CPython 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-exactas.txt     # las versiones exactas del experimento
-.venv/bin/python -m pytest                            # las 354 pruebas
+.venv/bin/python -m pytest                            # las 357 pruebas
 ```
 
 Con Python 3.10 o 3.11, instala `requirements.txt` en lugar de `requirements-exactas.txt`.
@@ -42,6 +43,7 @@ Para regenerar todas las tablas y figuras del informe desde los datos medidos, s
 .venv/bin/python -m proyecto.ruido --analizar         # repeticiones
 .venv/bin/python -m proyecto.lenguaje_c --analizar    # Python frente a C
 .venv/bin/python -m proyecto.escenarios               # la medición principal frente a la de otras condiciones
+.venv/bin/python -m proyecto.figuras_informe          # al final: las figuras que usan los resúmenes anteriores
 ```
 
 Para volver a medir (macOS, con el compilador `cc`). El script comprueba antes que el equipo esté conectado, sin modo
@@ -93,7 +95,7 @@ proyecto/
   graficas.py, figuras_informe.py, tablas.py    figuras y tablas del informe, desde los CSV
 c/partition.c          las cuatro estrategias en C
 colab/                 cuaderno para medir en Google Colab
-tests/                 354 pruebas: casos diseñados, verificación cruzada, propiedades contra un oráculo e instrumentos
+tests/                 357 pruebas: casos diseñados, verificación cruzada, propiedades contra un oráculo e instrumentos
 resultados/            los datos medidos (ver «Datos»)
 correr_experimento.sh  comprueba el equipo y corre todas las mediciones
 ```

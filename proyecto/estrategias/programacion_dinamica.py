@@ -6,6 +6,9 @@ def resolver(instancia):
 
     Parámetro: instancia, tupla de enteros positivos.
     Retorna (valor, solucion): posiciones del primer lado o None.
+
+    Límite: la tabla tiene (n + 1)(S/2 + 1) casillas. Si no cabe en memoria, Python
+    lanza MemoryError, y con S/2 mayor que sys.maxsize, OverflowError: no es un «no».
     """
     total = sum(instancia)
     if total % 2 == 1:

@@ -149,6 +149,8 @@ $PY -m proyecto.lenguaje_c
 # Memoria y operaciones no se cronometran ni dependen de la carga: recursos.csv se
 # genera aparte (python -m proyecto.recursos). Aquí solo se une con los tiempos nuevos.
 $PY -m proyecto.recursos --analizar
+# Al final, porque varias figuras usan los resúmenes de recursos, ruido y C.
+$PY -m proyecto.figuras_informe
 
 {
   print "\nFin: $(date '+%Y-%m-%d %H:%M:%S')"

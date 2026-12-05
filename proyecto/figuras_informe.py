@@ -572,7 +572,7 @@ def figura_signos(carpeta, destino=None, casos=SIGNOS, n=SIGNOS_N):
         media, desviacion = total / 2, math.sqrt(total) / 2
         izquierda, derecha = min(mas, menos), max(mas, menos)
         ancho = max(5 * desviacion, (derecha - media) + 1.5 * desviacion)
-        desde, hasta = int(media - ancho), int(media + ancho) + 1
+        desde, hasta = max(0, int(media - ancho)), min(total, int(media + ancho) + 1)
         ks = np.arange(desde, hasta + 1)
         en_cola = (ks <= izquierda) | (ks >= derecha)
         eje.axvspan(desde - 0.5, izquierda + 0.5, color=ACENTO, alpha=0.08, linewidth=0)
