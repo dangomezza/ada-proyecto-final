@@ -1,5 +1,5 @@
-# La clase Timer de este archivo es una adaptación del tutorial de Real Python y del
-# paquete codetiming, bajo la siguiente licencia:
+# La clase Timer de este archivo está copiada del tutorial de Real Python; es el mismo
+# código del paquete codetiming, que se distribuye bajo la siguiente licencia:
 #
 # MIT License
 #
