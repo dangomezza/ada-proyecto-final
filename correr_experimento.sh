@@ -43,12 +43,12 @@ print "Condiciones de la máquina:"
 if pmset -g batt | grep -q "AC Power"; then bien "conectada a la corriente"; else falla "está en batería: conéctala"; fi
 if pmset -g | grep -Eq "lowpowermode +1"; then falla "modo de bajo consumo activo: apágalo"; else bien "sin modo de bajo consumo"; fi
 
-# Aplicaciones que la comprobación admite abiertas: Finder, Terminal y Claude.
-abiertas() { lsappinfo visibleProcessList | grep -o '"[^"]*"' | tr -d '"' | grep -vxE "Finder|Terminal|Claude" | paste -sd, - || true; }
+# Aplicaciones que la comprobación admite abiertas: Finder y Terminal.
+abiertas() { lsappinfo visibleProcessList | grep -o '"[^"]*"' | tr -d '"' | grep -vxE "Finder|Terminal" | paste -sd, - || true; }
 ABIERTAS=$(abiertas)
 if [[ -n "$ABIERTAS" ]]; then falla "cierra antes: $ABIERTAS"; else bien "sin otras aplicaciones abiertas"; fi
 
-OCUPADOS=$(ps -Aceo pcpu=,comm= -r | awk '$1 > 10 && $2 !~ /^(ps|awk|WindowServer|kernel_task|Terminal|Claude)$/' | head -8)
+OCUPADOS=$(ps -Aceo pcpu=,comm= -r | awk '$1 > 10 && $2 !~ /^(ps|awk|WindowServer|kernel_task|Terminal)$/' | head -8)
 if [[ -n "$OCUPADOS" ]]; then falla "hay procesos usando más del 10 % de un núcleo:"; print "$OCUPADOS"; else bien "ningún proceso pesado"; fi
 
 if [[ "$MODO" == "--revisar" ]]; then exit $((FALLAS > 0)); fi
@@ -96,7 +96,7 @@ estado() {
   print "Carga: $(uptime)"
   pmset -g batt | head -1
   pmset -g | grep lowpowermode || true
-  print "Aplicaciones abiertas (sin Finder, Terminal ni Claude): $(abiertas)"
+  print "Aplicaciones abiertas (sin Finder ni Terminal): $(abiertas)"
   print "Procesos con más CPU:"
   ps -Aceo pcpu=,comm= -r | head -8
 }

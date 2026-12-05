@@ -49,11 +49,12 @@ Para regenerar todas las tablas y figuras del informe desde los datos medidos, s
 Para volver a medir (macOS, con el compilador `cc`). El script comprueba antes que el equipo esté conectado, sin modo
 de bajo consumo, sin otras aplicaciones abiertas y sin procesos que pasen del 10 % de
 CPU; si una condición falla, no mide. Medir de nuevo **sobrescribe**
-`resultados/dificil` y `resultados/facil`.
+`resultados/dificil` y `resultados/facil`. Memoria y operaciones se miden aparte, con
+`.venv/bin/python -m proyecto.recursos`.
 
 ```bash
 ./correr_experimento.sh --revisar    # solo comprueba las condiciones
-./correr_experimento.sh              # mide todo y registra el estado del equipo en resultados/condiciones.txt
+./correr_experimento.sh              # mide tiempos, repeticiones y C, y registra el estado del equipo en resultados/condiciones.txt
 ```
 
 Una medición a medida, que no toca los datos del informe y queda en `resultados/a-medida/`:
@@ -94,7 +95,7 @@ proyecto/
   escenarios.py        compara una medición en otras condiciones con la principal
   graficas.py, figuras_informe.py, tablas.py    figuras y tablas del informe, desde los CSV
 c/partition.c          las cuatro estrategias en C
-colab/                 cuaderno para medir en Google Colab
+colab/                 cuaderno opcional para medir en Google Colab
 tests/                 357 pruebas: casos diseñados, verificación cruzada, propiedades contra un oráculo e instrumentos
 resultados/            los datos medidos (ver «Datos»)
 correr_experimento.sh  comprueba el equipo y corre todas las mediciones

@@ -205,7 +205,7 @@ def test_cli_de_punta_a_punta(tmp_path, capsys):
     assert r"\multicolumn{4}{c}{colab}" in tabla and "familia fácil" in tabla
     assert "5 &  &  & 1{,}50 & 3" in tabla           # FB y PD no corrieron
     maquinas = (carpeta / "tabla_maquinas.tex").read_text(encoding="utf-8")
-    assert "oficial & macOS & Apple M5 & 10" in maquinas
+    assert "del informe & macOS & Apple M5 & 10" in maquinas
     assert "colab & Linux & Intel Xeon @ 2.20GHz & 2 & 12{,}7 & 3.12.12" in maquinas
     assert "3{,}5 min" in maquinas
     assert (carpeta / "graficas" / "escenarios.pdf").stat().st_size > 0

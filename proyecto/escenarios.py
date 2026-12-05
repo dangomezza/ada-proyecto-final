@@ -1,5 +1,5 @@
 r"""
-El mismo experimento medido en otras condiciones, comparado con la corrida oficial.
+El mismo experimento medido en otras condiciones, comparado con la medición del informe.
 
     python -m proyecto.escenarios                  # cada escenario de resultados/escenarios/
     python -m proyecto.escenarios --repeticiones   # cada repetición de resultados/repeticiones/
@@ -86,9 +86,9 @@ CONFIANZA = 0.95
 # Los rótulos de la tabla de máquinas y de la figura: escenario (otras condiciones) o
 # repetición (las mismas condiciones, otra vez).
 ROTULOS = {
-    False: {"oficial": "oficial", "corrida": "escenario «{}»",
-            "eje": "tiempo del escenario / oficial",
-            "referencia": "1 = igual que la corrida oficial"},
+    False: {"oficial": "del informe", "corrida": "escenario «{}»",
+            "eje": "tiempo del escenario / del informe",
+            "referencia": "1 = igual que la medición del informe"},
     True: {"oficial": "primera", "corrida": "repetición «{}»",
            "eje": "tiempo de la repetición / primera",
            "referencia": "1 = igual que la primera corrida"},
@@ -541,7 +541,7 @@ def graficar(filas, carpeta, rotulos=ROTULOS[False]):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Compara cada escenario de resultados/escenarios/ con la corrida oficial.")
+        description="Compara cada escenario de resultados/escenarios/ con la medición del informe.")
     parser.add_argument("--repeticiones", action="store_true",
                         help="compara las repeticiones de resultados/repeticiones/ (la misma "
                              "medición en las mismas condiciones) en vez de los escenarios")
@@ -549,7 +549,7 @@ def main(argv=None):
                         help="dónde están los escenarios y dónde se escribe la comparación "
                              "(por defecto resultados/escenarios, o resultados/repeticiones)")
     parser.add_argument("--oficial", default=str(CARPETA),
-                        help="la corrida oficial, con <familia>/tiempos.csv (por defecto resultados)")
+                        help="la medición del informe, con <familia>/tiempos.csv (por defecto resultados)")
     args = parser.parse_args(argv)
     rotulos = ROTULOS[args.repeticiones]
     carpeta = Path(args.carpeta or (REPETICIONES if args.repeticiones else ESCENARIOS))
