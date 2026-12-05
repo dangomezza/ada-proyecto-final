@@ -6,8 +6,9 @@ El experimento del informe, completo y reproducible con un solo comando:
     python -m proyecto.experimento --carpeta resultados/escenarios/colab   # en otra máquina
 
 Analizar es: estadística (proyecto.estadisticas), gráficas (proyecto.graficas),
-tablas (proyecto.tablas), contraste con la teoría (proyecto.contraste) y error
-relativo de la aproximada frente a un oráculo exacto (proyecto.aproximacion).
+tablas (proyecto.tablas), contraste con la teoría (proyecto.contraste), error
+relativo de la aproximada frente a un oráculo exacto (proyecto.aproximacion) y
+las demás figuras de datos del informe (proyecto.figuras_informe).
 
 Dos familias de instancias, porque la dificultad de Partition no depende solo
 de n sino también del tamaño de los números (Mertens, 1998; Hayes, 2002):
@@ -29,7 +30,7 @@ previa con 5 instancias por tamaño (1-dic).
 import argparse
 from pathlib import Path
 
-from . import aproximacion, contraste, estadisticas, graficas, tablas
+from . import aproximacion, contraste, estadisticas, figuras_informe, graficas, tablas
 from .estrategias import ESTRATEGIAS
 from .instancias import generar_lote
 from .medir import con_topes, generador_con_maximo, medir
@@ -77,6 +78,8 @@ def analizar(nombre, familia, carpeta=CARPETA):
     tablas.main([str(ruta.parent)])
     contraste.main([str(ruta.parent)])
     aproximacion.main([str(ruta.parent)])
+    for figura in figuras_informe.por_familia(ruta.parent, nombre):
+        print(f"Escrita {figura} (y .png)")
 
 
 def main(argv=None):
@@ -97,6 +100,9 @@ def main(argv=None):
             print(f"== Familia «{nombre}»: {familia['titulo']} ==", flush=True)
             correr(nombre, familia, avisar=lambda m: print(m, flush=True), carpeta=args.carpeta)
         analizar(nombre, familia, carpeta=args.carpeta)
+    # Las figuras que juntan las dos familias (aciertos, ruido, sumas), con lo que haya.
+    for figura in figuras_informe.conjuntas(args.carpeta):
+        print(f"Escrita {figura} (y .png)")
 
 
 if __name__ == "__main__":

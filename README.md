@@ -11,7 +11,7 @@ gráficas). Sustentación en la semana 16 (7 al 11 de diciembre).
 partir un multiconjunto de enteros positivos en dos subconjuntos de suma exactamente igual?
 {1, 2, 3, 4} → sí; {1, 2, 5} → no. Enunciado y convenciones en `proyecto/problema.py`.
 
-> **Estado:** 333 pruebas aprobadas, incluidas 128 por propiedades. Los datos del experimento principal
+> **Estado:** 354 pruebas aprobadas, incluidas 128 por propiedades. Los datos del experimento principal
 > (dos familias, 1000 instancias por tamaño, medidas el 4-dic con la máquina libre) y de los complementos de memoria,
 > operaciones, ruido, C y error relativo están en `resultados/`; una medición en otras condiciones, en
 > `resultados/escenarios/`. El
@@ -44,6 +44,7 @@ proyecto/
   escenarios.py        el experimento medido en otras condiciones (con carga, Colab), frente a la corrida oficial
   estadisticas.py      media, mediana, cuartiles, rango, varianza, desviación, CV, Wilcoxon por parejas, aciertos de Karmarkar-Karp
   graficas.py          diagramas de cajas y mediana contra n (escala log)
+  figuras_informe.py   las demás figuras, desde los CSV: contraste, parejas, memoria, lenguajes, aciertos, ruido, bootstrap, signos, distribucion y sumas
   tablas.py            las tablas LaTeX del informe, escritas desde los CSV
 c/partition.c          las cuatro estrategias en C
 colab/medir_en_colab.ipynb  mide el experimento principal en Google Colab desde el ZIP de la entrega
@@ -58,6 +59,7 @@ tests/
   test_contraste_y_ruido.py  el bootstrap, las fórmulas y el resumen de las repeticiones
   test_aproximacion.py el oráculo contra fuerza bruta, el error relativo y la corroboración de las exactas
   test_escenarios.py   que cada medición se empareje con su oficial y que se rechace otra instancia o respuesta
+  test_figuras_informe.py  que cada figura se dibuje y que el bootstrap y la prueba de signos den las cifras de los CSV
 resultados/
   dificil/             números de 1 a 2^n: tiempos.csv, resumen, significancia, aciertos,
                        recursos.csv, ruido.csv, tablas .tex y gráficas
@@ -82,7 +84,7 @@ Los comandos usan CPython 3.14.4, como en el experimento. Para Python 3.10 o 3.1
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-exactas.txt     # las mismas versiones del informe
-.venv/bin/python -m pytest                            # las 333 pruebas
+.venv/bin/python -m pytest                            # las 354 pruebas
 .venv/bin/python -m proyecto.experimento --analizar   # rehace estadística, tablas y gráficas desde los CSV
 .venv/bin/python -m proyecto.recursos --analizar      # lo mismo para memoria y operaciones
 .venv/bin/python -m proyecto.ruido --analizar         # y para las repeticiones
