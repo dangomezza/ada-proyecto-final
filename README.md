@@ -42,7 +42,7 @@ Los comandos leen los datos guardados y regeneran las tablas y figuras. Ejecuta 
 
 ## Volver a medir
 
-La medición completa requiere macOS y el compilador `cc`. El script comprueba que el equipo esté conectado a la corriente, que el modo de bajo consumo esté desactivado, que no haya otras aplicaciones abiertas y que ningún proceso use más del 10 % de un núcleo. Si una condición falla, se detiene antes de medir.
+La medición completa requiere macOS y el compilador `cc`. Al empezar, el script comprueba que el equipo esté conectado a la corriente, que el modo de bajo consumo esté desactivado, que no haya más aplicaciones abiertas que Finder y Terminal y que ningún proceso, salvo WindowServer, kernel_task y Terminal, use más del 10 % de un núcleo. Si una condición falla, se detiene antes de medir.
 
 **Volver a medir sobrescribe `resultados/dificil` y `resultados/facil`.** La memoria y las operaciones se miden por separado con `.venv/bin/python -m proyecto.recursos`.
 
