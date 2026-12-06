@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Corre el experimento completo con la máquina lo más libre posible (macOS).
+# Ejecuta el experimento principal en condiciones controladas (macOS).
 #   ./correr_experimento.sh --revisar   solo comprueba las condiciones
 #   ./correr_experimento.sh             comprueba, mide y analiza
 #   ./correr_experimento.sh --forzar    mide aunque una condición falle
@@ -139,17 +139,17 @@ cp -R resultados "$RESPALDO"
   estado
 } > "$REGISTRO"
 
-# Sin sueño de la máquina ni de la pantalla mientras dura.
+# Mantiene activos el equipo y la pantalla durante la medición.
 caffeinate -dims -w $$ &
 
 $PY -m pytest -q
 $PY -m proyecto.experimento
 $PY -m proyecto.ruido
 $PY -m proyecto.lenguaje_c
-# Memoria y operaciones no se cronometran ni dependen de la carga: recursos.csv se
-# genera aparte (python -m proyecto.recursos). Aquí solo se une con los tiempos nuevos.
+# python -m proyecto.recursos mide la memoria y las operaciones por separado.
+# El análisis une recursos.csv con los nuevos tiempos.
 $PY -m proyecto.recursos --analizar
-# Al final, porque varias figuras usan los resúmenes de recursos, ruido y C.
+# Algunas figuras requieren los resúmenes de recursos, ruido y C.
 $PY -m proyecto.figuras_informe
 
 {

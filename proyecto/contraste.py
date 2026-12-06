@@ -40,9 +40,8 @@ from .instancias import instancia_desde_semilla
 from .medir import generador_con_maximo
 
 REMUESTREOS = 2000
-# Una cota que predice más de este factor en un solo paso no describe nada
-# medible (la del backtracking en la familia fácil predice ×33 millones de
-# n = 25 a 50): su columna teórica y su curva en la gráfica se omiten.
+# Omite las cotas que predicen saltos mayores que TOPE_TEORICO.
+# En la familia fácil, la del backtracking predice ×33 millones de n = 25 a 50.
 TOPE_TEORICO = 1000
 SEMILLA = 20261201
 
@@ -53,7 +52,7 @@ NOMBRE_FORMULA = {
     "backtracking": r"cota $2^n$",
     "Karmarkar-Karp": r"$n \log n$",
 }
-# En la figura (mathtext de matplotlib, que no espacia \log como LaTeX).
+# Ajusta el espacio de la expresión en mathtext.
 FORMULA_FIGURA = {
     "fuerza bruta": r"$n \cdot 2^n$",
     "programación dinámica": r"$n \cdot S$",
@@ -71,12 +70,11 @@ def _maximo_de(carpeta):
 
 
 def casillas_por_tamano(filas, maximo):
-    """
-    Mediana de n·(S/2 + 1) entre las instancias de cada tamaño.
+    """Devuelve la mediana de n·(S/2 + 1) por tamaño.
 
-    Regenera cada instancia desde su semilla (una vez por instancia, no por
-    estrategia) y suma sus números. La semilla se pasa a int aunque llegue
-    como texto: random.Random("123") no genera lo mismo que random.Random(123).
+    Regenera cada instancia una vez. random.Random("123") y
+    random.Random(123) generan secuencias distintas, por eso convierte
+    cada semilla a int.
     """
     generador = generador_con_maximo(maximo)
     vistas = {}
@@ -184,7 +182,7 @@ def graficar_razon(filas, casillas, carpeta, omitidas=()):
     """La prueba de la razón: mediana(t)/f(n), igual a 1 en el menor n de cada estrategia.
 
     Las estrategias de `omitidas` (ver sin_teorico) no se dibujan."""
-    from . import graficas                      # fija el estilo de matplotlib
+    from . import graficas
     import matplotlib.pyplot as plt
     from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter, NullLocator
 

@@ -1,29 +1,18 @@
-"""
-Generación reproducible de instancias aleatorias.
+"""Generación reproducible de instancias aleatorias.
 
-Una semilla maestra produce una semilla distinta para cada instancia, y esa
-semilla queda en el CSV de tiempos. Así, si una instancia da un tiempo raro,
-se regenera sola con instancia_desde_semilla(), sin repetir todo el lote.
+La semilla maestra asigna una semilla a cada instancia. El CSV de
+tiempos la guarda para regenerar esa instancia sin repetir el lote.
 """
 
 import random
 
 
 def generar_lote(generador, tamanos, por_tamano, semilla):
-    """
-    Genera, una por una, las instancias del experimento.
+    """Genera tuplas (id, n, semilla_instancia, instancia) a partir de una semilla maestra.
 
-    Parámetros:
-    generador (callable): función (rng, n) -> instancia, como
-                          problema.generar_instancia.
-    tamanos (list[int]): los valores de n del experimento.
-    por_tamano (int): cuántas instancias se generan de cada tamaño.
-    semilla (int): semilla maestra.
-
-    Retorna:
-    iterador de tuplas (id, n, semilla_instancia, instancia). Es un iterador
-    para no tener en memoria a la vez las miles de instancias de un
-    experimento (17 000 en el del informe).
+    generador recibe (rng, n). tamanos y por_tamano fijan la cantidad de
+    instancias. El iterador evita guardar el lote completo en memoria
+    (17 000 instancias en el informe).
     """
     maestra = random.Random(semilla)
     ident = 0
@@ -35,5 +24,5 @@ def generar_lote(generador, tamanos, por_tamano, semilla):
 
 
 def instancia_desde_semilla(generador, n, semilla_instancia):
-    """Regenera exactamente la instancia que tiene esa semilla en el CSV."""
+    """Regenera una instancia a partir de la semilla guardada en el CSV."""
     return generador(random.Random(semilla_instancia), n)

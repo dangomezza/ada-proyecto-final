@@ -29,7 +29,7 @@ def _existe(ruta):
     assert ruta.with_suffix(".png").exists()
 
 
-# ------------------------------------------------- cada figura, con los datos reales
+# Figuras con datos medidos
 
 @con_datos
 @pytest.mark.parametrize("familia", ["dificil", "facil"])
@@ -74,11 +74,11 @@ def test_sin_csv_la_figura_se_omite(tmp_path):
     assert not (vacia / "graficas").exists() or not any((vacia / "graficas").iterdir())
 
 
-# ------------------------------- las figuras coinciden con los resúmenes de la misma corrida
+# Comparación con resúmenes medidos
 
 @con_datos
 def test_bootstrap_da_el_intervalo_de_contraste_csv():
-    """La primera razón de FB en la familia difícil y su intervalo, los mismos de contraste.csv."""
+    """Compara el primer intervalo de fuerza bruta con contraste.csv."""
     from proyecto.estadisticas import leer_tiempos
     filas = leer_tiempos(RESULTADOS / "dificil" / "tiempos.csv")
     a, b, observada, razones, bajo, alto = figuras_informe.razones_bootstrap(filas,
@@ -109,7 +109,7 @@ def test_conteos_de_signos_coinciden_con_significancia(a, b):
     assert math.isclose(float(fila["porcentaje_a_mas_lenta"]), 100 * mas / instancias)
 
 
-# ------------------------------------------------------------ con datos sintéticos
+# Datos sintéticos
 
 def _filas(rng, estrategias, tamanos, por_tamano):
     filas, ident = [], 0
@@ -123,7 +123,7 @@ def _filas(rng, estrategias, tamanos, por_tamano):
 
 
 def test_bootstrap_reproduce_contrastar_aunque_no_sea_la_primera():
-    """Las razones de la segunda estrategia salen del mismo rng, ya avanzado por la primera."""
+    """Verifica que el generador avance antes de remuestrear la segunda estrategia."""
     rng = random.Random(5)
     filas = _filas(rng, ["fuerza bruta", "backtracking"], [6, 8, 10], 40)
     tiempos = {}

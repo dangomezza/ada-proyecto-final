@@ -42,7 +42,7 @@ def test_fuerza_bruta_revisa_todo_solo_si_la_respuesta_es_no(semilla):
 def test_fuerza_bruta_ejemplo_contado_a_mano():
     # (1, 2, 3, 4): el vacío, los 4 de un elemento y (1,2), (1,3), (1,4); este suma 5.
     assert recursos.contar_operaciones("fuerza bruta", (1, 2, 3, 4)) == 8
-    assert recursos.contar_operaciones("fuerza bruta", (1, 2, 5)) == 8     # no: los 2^3
+    assert recursos.contar_operaciones("fuerza bruta", (1, 2, 5)) == 8
 
 
 @pytest.mark.parametrize("semilla", range(3))
@@ -54,7 +54,7 @@ def test_backtracking_no_pasa_del_arbol_completo(semilla):
 
 @pytest.mark.parametrize("n, nodos", [(8, 76), (12, 1121), (16, 16_444)])
 def test_backtracking_trampa_de_paridad(n, nodos):
-    """Las cifras del recuadro «Punto ciego de las podas» del informe."""
+    """Comprueba los conteos del recuadro «Punto ciego de las podas»."""
     assert recursos.contar_operaciones("backtracking", (2,) * (n - 1) + (4,)) == nodos
 
 
@@ -64,7 +64,7 @@ def test_backtracking_sin_explorar():
 
 
 def _lineas_internas_de_la_tabla(instancia):
-    """Cuántas veces corre la línea que llena una casilla, contadas con settrace."""
+    """Cuenta con settrace las ejecuciones de la línea que llena una casilla."""
     codigo = programacion_dinamica.resolver.__code__
     linea = next(numero for numero, texto in enumerate(
         open(codigo.co_filename, encoding="utf-8"), start=1)
@@ -145,7 +145,7 @@ def test_spearman():
 
 
 def test_karmarkar_karp_calcula_n_menos_1_diferencias():
-    """Cada vuelta saca dos números y mete uno: n - 1 diferencias, sin importar los datos."""
+    """Comprueba una diferencia por vuelta, independientemente de los valores."""
     assert recursos.contar_operaciones("Karmarkar-Karp", (8, 7, 6, 5, 4)) == 4
     assert recursos.contar_operaciones("Karmarkar-Karp", (5,)) == 0
     assert recursos.contar_operaciones("Karmarkar-Karp", ()) == 0

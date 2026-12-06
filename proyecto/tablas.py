@@ -36,8 +36,7 @@ ABREVIADA = {"fuerza bruta": "FB", "programación dinámica": "PD",
 # lado; con @{} y el \tabcolsep ancho que pone \ancho, la cebra y la cabecera
 # se salían del ancho del texto. Así color, reglas y texto miden lo mismo.
 
-# Al empezar cada tabla: cifras de ancho fijo y altura de mayúscula (tnum, lnum).
-# Queda dentro de la caja de la tabla, así que no toca el resto del documento.
+# Activa las cifras tabulares solo dentro de cada tabla.
 CIFRAS = r"\addfontfeatures{Numbers={Lining,Monospaced}}"
 
 _CELDA_NUMERICA = re.compile(r"^(?P<antes>[^\d]*?)(?P<entero>\d+)(?:\{,\}(?P<decimales>\d+))?(?P<despues>.*)$")
@@ -55,12 +54,11 @@ def _miles(entero):
 
 
 def alinear(columna):
-    """Alinea por la coma una columna de celdas ya formateadas (con «{,}» decimal).
+    r"""Alinea la coma decimal «{,}» de una columna ya formateada.
 
-    Cada celda se completa con \\phantom hasta tener tantos decimales como la
-    que más tiene; en una columna «r» las comas quedan una bajo otra. Lo que va
-    antes del número ($\\times$) o después (\\,\\%) se conserva, y debe ser
-    igual en toda la columna. Las celdas vacías o sin número quedan igual.
+    Completa cada celda con \phantom hasta igualar el mayor número de
+    decimales. El prefijo ($\times$) o el sufijo (\,\%) debe ser común a
+    toda la columna. Las celdas vacías o sin número quedan igual.
     """
     partes = [_CELDA_NUMERICA.match(c) if c else None for c in columna]
     maximo = max((len(m["decimales"] or "") for m in partes if m), default=0)
@@ -71,8 +69,7 @@ def alinear(columna):
             continue
         decimales = m["decimales"] or ""
         texto = m["antes"] + _miles(m["entero"]) + (r"{,}" + decimales if decimales else "")
-        # El relleno va al final, después del «\,\%»: así el signo queda pegado
-        # al número y las comas siguen alineadas (el sufijo mide lo mismo en todas).
+        # El relleno va después del porcentaje para dejar el signo pegado al número.
         hueco = ("" if decimales or not maximo else "{,}") + "0" * (maximo - len(decimales))
         alineadas.append(texto + m["despues"] + (r"\phantom{" + hueco + "}" if hueco else ""))
     return alineadas
@@ -201,9 +198,7 @@ def tabla_significancia(filas, parejas):
 def tabla_aciertos(filas):
     lineas = [CIFRAS, r"\begin{tabular}{r rrr rr}", r"\toprule",
               r"$n$ & con partición & KK la encontró & aciertos & "
-              # \makebox[0pt]: el título que abarca dos columnas no les impone su
-              # ancho; si lo hiciera, \ancho calcularía mal el espacio y la tabla
-              # se saldría del margen. \ancho deja de sobra para que quepa.
+              # \makebox[0pt] evita que el título compartido altere el ancho calculado por \ancho.
               r"\multicolumn{2}{c}{\makebox[0pt]{diferencia al fallar}} \\",
               r"\cmidrule(l){5-6}", r" & & & & mediana & máxima \\", r"\midrule"]
     cuerpo = [[

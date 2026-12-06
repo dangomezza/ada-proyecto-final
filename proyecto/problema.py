@@ -15,13 +15,12 @@ Representación que comparten todas las estrategias:
   la modifique por accidente.
 - Resultado: la tupla (valor, solucion).
   - valor (bool): la respuesta, sí (True) o no (False).
-  - solucion: las POSICIONES de los números que van al primer subconjunto, en
-    orden creciente; el resto va al segundo. Posiciones y no valores porque hay
-    repetidos: en (3, 3) hay que decir cuál de los dos 3 va a cada lado.
-    Es None cuando la respuesta es no; un «sí» siempre trae su partición, que
-    es lo que permite comprobarlo.
+  - solucion: las posiciones del primer lado en orden creciente. En (3, 3)
+    las posiciones distinguen cuál de los dos 3 va a cada lado. Un «sí»
+    siempre trae su partición. Si la respuesta es no, las exactas devuelven
+    None y Karmarkar-Karp devuelve las posiciones de su reparto.
 
-Caso vacío: () da sí (dos subconjuntos vacíos, los dos suman 0).
+La instancia vacía () da sí. Los dos lados están vacíos y suman 0.
 """
 
 import random
@@ -36,15 +35,7 @@ MAXIMO_POR_DEFECTO = 1000
 
 
 def tamano(instancia):
-    """
-    Tamaño de una instancia: la variable n de los análisis de complejidad.
-
-    Parámetros:
-    instancia (tuple[int]): los números.
-
-    Retorna:
-    int: cuántos números tiene (con repetidos).
-    """
+    """Devuelve la cantidad de números, incluidos los repetidos."""
     return len(instancia)
 
 
@@ -76,48 +67,23 @@ def generar_instancia(rng: random.Random, n: int, maximo: int = MAXIMO_POR_DEFEC
         raise ValueError("con maximo = 1 no se puede garantizar una suma par")
     numeros = [rng.randint(1, maximo) for _ in range(n)]
     if suma_par and sum(numeros) % 2 == 1:
-        # Un número cambia en 1 (sube, o baja si ya está en el máximo): la
-        # suma pasa a ser par y todos siguen entre 1 y maximo.
         i = rng.randrange(n)
         numeros[i] += 1 if numeros[i] < maximo else -1
     return tuple(numeros)
 
 
 def sumas(instancia, solucion):
-    """
-    Las sumas de los dos lados de una partición.
-
-    Parámetros:
-    instancia (tuple[int]): los números.
-    solucion (tuple[int]): posiciones de los que van al primer lado.
-
-    Retorna:
-    tuple: (suma del primer lado, suma del segundo lado).
-    """
+    """Devuelve las sumas de los dos lados del reparto en el orden dado por solucion."""
     primero = sum(instancia[i] for i in solucion)
     return primero, sum(instancia) - primero
 
 
 def verificar(instancia, resultado, esperado=None):
-    """
-    Verifica que una estrategia haya respondido bien.
+    """Verifica la respuesta y el reparto mediante AssertionError.
 
-    Parámetros:
-    instancia (tuple[int]): la instancia que se resolvió.
-    resultado (tuple): (valor, solucion) que retornó la estrategia.
-    esperado (bool | None): la respuesta correcta, si se conoce. Si es None
-                            (Karmarkar-Karp, aproximada), solo se revisa que lo que la
-                            estrategia afirma sea cierto.
-
-    Retorna:
-    None. Falla con AssertionError si algo no cuadra.
-
-    Qué revisa:
-    1. valor es un bool y, si se conoce la respuesta, coincide con ella.
-    2. Si hay solucion: son posiciones válidas y sin repetir, y las sumas
-       cuadran con valor (lados iguales si dijo sí, distintos si dijo no).
-    3. Un «sí» siempre trae su partición, con las posiciones en orden creciente:
-       sin ella no habría con qué comprobarlo.
+    Si esperado se conoce, lo compara con valor. Si hay reparto, comprueba
+    que las posiciones estén en orden creciente, sin repetir y dentro del rango,
+    y que las sumas coincidan con la respuesta. Un sí exige un certificado.
     """
     valor, solucion = resultado
     assert isinstance(valor, bool), f"valor debe ser True o False, no {valor!r}"

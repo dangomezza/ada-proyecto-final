@@ -58,11 +58,7 @@ def _lote_y_csv(tmp_path, maximo, tamanos, por_tamano, semilla):
 
 
 def test_casillas_desde_el_csv_son_las_de_las_instancias_originales(tmp_path):
-    """
-    El recorrido completo lote -> tiempos.csv -> leer_tiempos -> casillas_por_tamano
-    debe regenerar las MISMAS instancias del lote. Si la semilla llegara como
-    texto, random.Random("123") daría otras.
-    """
+    """Comprueba que las semillas del CSV regeneren las mismas instancias del lote."""
     import statistics
     from proyecto.estadisticas import leer_tiempos
     lote, ruta = _lote_y_csv(tmp_path, "1000", [6, 9], 15, 2026)
@@ -75,7 +71,7 @@ def test_casillas_desde_el_csv_son_las_de_las_instancias_originales(tmp_path):
 
 
 def test_casillas_aceptan_la_semilla_como_texto(tmp_path):
-    """Defensa en la frontera: aunque alguien lea el CSV a mano, la semilla se pasa a int."""
+    """Comprueba la conversión de las semillas de texto a int."""
     import csv
     lote, ruta = _lote_y_csv(tmp_path, "2^n", [8], 9, 7)
     with ruta.open(newline="", encoding="utf-8") as archivo:

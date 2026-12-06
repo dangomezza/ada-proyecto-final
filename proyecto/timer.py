@@ -23,26 +23,19 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
-"""
-El instrumento de medición: la clase Timer de Real Python, copiada sin
-cambios del tutorial «Python Timer Functions: Three Ways to Monitor Your Code»
-(Geir Arne Hjelle). Es el mismo código que publica el paquete codetiming.
+"""Clase Timer de Real Python, del tutorial «Python Timer Functions: Three Ways
+to Monitor Your Code» (Geir Arne Hjelle) y del paquete codetiming.
 
-Por dentro usa time.perf_counter(): un reloj de alta resolución cuyo valor
-suelto no significa nada; lo que sirve es la resta entre dos lecturas, en
-segundos.
+El cronómetro resta dos lecturas de time.perf_counter() para obtener segundos.
 
-Las tres formas de usarla:
 1. start / stop:      t = Timer(logger=None); t.start(); f(x); s = t.stop()
-2. context manager:   with Timer(name="f", logger=None): f(x)
+2. gestor de contexto: with Timer(name="f", logger=None): f(x)
 3. decorador:         @Timer(name="f", logger=None) sobre la definición de f
 
-El medidor del proyecto (proyecto/medir.py) usa la forma 1 porque la
-estadística necesita CADA medición: las formas 2 y 3 están pensadas para
-acumular en Timer.timers, que guarda la SUMA de todas las mediciones con el
-mismo nombre. (El decorador tampoco sirve sobre una función recursiva: cada
-llamada interna intentaría arrancar el mismo reloj ya en marcha y saltaría
-TimerError.)
+El medidor usa start y stop para guardar cada ejecución por separado.
+Timer.timers acumula los tiempos con el mismo nombre. Al decorar una
+función recursiva, la llamada interna intenta iniciar un reloj en marcha
+y lanza TimerError.
 """
 
 import time
@@ -52,12 +45,12 @@ from typing import Any, Callable, ClassVar, Dict, Optional
 
 
 class TimerError(Exception):
-    """A custom exception used to report errors in use of Timer class"""
+    """Error de uso del cronómetro."""
 
 
 @dataclass
 class Timer(ContextDecorator):
-    """Time your code using a class, context manager, or decorator"""
+    """Mide tiempo como clase, gestor de contexto o decorador."""
 
     timers: ClassVar[Dict[str, float]] = {}
     name: Optional[str] = None
@@ -66,27 +59,25 @@ class Timer(ContextDecorator):
     _start_time: Optional[float] = field(default=None, init=False, repr=False)
 
     def __post_init__(self) -> None:
-        """Initialization: add timer to dict of timers"""
+        """Registra el cronómetro si tiene nombre."""
         if self.name:
             self.timers.setdefault(self.name, 0)
 
     def start(self) -> None:
-        """Start a new timer"""
+        """Inicia el cronómetro. Lanza TimerError si ya está en marcha."""
         if self._start_time is not None:
             raise TimerError(f"Timer is running. Use .stop() to stop it")
 
         self._start_time = time.perf_counter()
 
     def stop(self) -> float:
-        """Stop the timer, and report the elapsed time"""
+        """Detiene el cronómetro y devuelve los segundos transcurridos."""
         if self._start_time is None:
             raise TimerError(f"Timer is not running. Use .start() to start it")
 
-        # Calculate elapsed time
         elapsed_time = time.perf_counter() - self._start_time
         self._start_time = None
 
-        # Report elapsed time
         if self.logger:
             self.logger(self.text.format(elapsed_time))
         if self.name:
@@ -95,10 +86,10 @@ class Timer(ContextDecorator):
         return elapsed_time
 
     def __enter__(self) -> "Timer":
-        """Start a new timer as a context manager"""
+        """Inicia el cronómetro al entrar en el bloque."""
         self.start()
         return self
 
     def __exit__(self, *exc_info: Any) -> None:
-        """Stop the context manager timer"""
+        """Detiene el cronómetro al salir del bloque."""
         self.stop()

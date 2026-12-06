@@ -41,8 +41,8 @@ EXACTAS = [e for e in ESTRATEGIAS if e.exacta]
 EXACTAS_RAPIDAS = [e for e in EXACTAS if e is not FUERZA_BRUTA]
 APROXIMADA = next(e for e in ESTRATEGIAS if not e.exacta)
 
-SEMILLAS = list(range(6))          # cada semilla es un lote; el fallo dice cuál
-POR_SEMILLA = 60                   # instancias por lote
+SEMILLAS = list(range(6))          # Cada semilla identifica un lote en caso de fallo.
+POR_SEMILLA = 60
 N_MAX_FUERZA_BRUTA = 12
 
 # Bordes que se revisan siempre, además de los aleatorios.
@@ -58,10 +58,10 @@ BORDES = [
 # ---------------------------------------------------------------------------
 
 def oraculo(instancia):
-    """
-    ¿Se puede partir? Con las sumas alcanzables guardadas como bits de un
-    entero: el bit s vale 1 si algún subconjunto suma s. No comparte código ni
-    idea de implementación con las estrategias.
+    """Decide Partition con un entero cuyos bits representan sumas alcanzables.
+
+    El bit s vale 1 si algún subconjunto suma s. El oráculo usa una
+    implementación independiente de las cuatro estrategias.
     """
     total = sum(instancia)
     if total % 2:
@@ -73,7 +73,7 @@ def oraculo(instancia):
 
 
 def mejor_lado_pesado(instancia):
-    """El menor valor posible del lado más pesado, con el mismo truco de bits."""
+    """Calcula el mínimo posible del lado pesado mediante sumas alcanzables con bits."""
     total = sum(instancia)
     alcanzables = 1
     for a in instancia:
@@ -84,14 +84,15 @@ def mejor_lado_pesado(instancia):
 
 
 def particion_plantada(rng, n, maximo):
-    """
-    Una instancia de n números que SÍ se puede partir: se arma un lado al azar
-    y el otro se obtiene repartiendo la misma suma en partes positivas.
+    """Genera una instancia de n números con partición conocida.
+
+    Construye un lado al azar y reparte la misma suma en números positivos
+    para formar el otro.
     """
     k = rng.randint(1, max(1, n - 1))
     lado = [rng.randint(1, maximo) for _ in range(k)]
     meta, resto = sum(lado), n - k
-    resto = min(resto, meta)                 # no se pueden hacer más partes que unidades
+    resto = min(resto, meta)
     cortes = sorted(rng.sample(range(1, meta), resto - 1)) if resto > 1 else []
     otro = [b - a for a, b in zip([0] + cortes, cortes + [meta])]
     numeros = lado + otro
@@ -119,7 +120,7 @@ def lote(semilla, n_max=N_MAX_FUERZA_BRUTA, cuantas=POR_SEMILLA):
 
 
 def revisar_certificado_exacta(instancia, resultado):
-    """El contrato de las exactas, comprobado sin problema.verificar."""
+    """Comprueba la decisión y el certificado sin llamar a problema.verificar."""
     valor, solucion = resultado
     assert type(valor) is bool, f"valor no es bool: {valor!r}"
     if not valor:
@@ -191,7 +192,7 @@ def test_suma_impar_implica_no(estrategia, semilla):
     for instancia in lote(semilla):
         if not instancia:
             continue
-        if sum(instancia) % 2 == 0:          # se vuelve impar subiendo un número en 1
+        if sum(instancia) % 2 == 0:
             i = rng.randrange(len(instancia))
             instancia = instancia[:i] + (instancia[i] + 1,) + instancia[i + 1:]
         assert estrategia.resolver(instancia)[0] is False, instancia
@@ -261,7 +262,7 @@ def test_particion_plantada_hasta_n_40(estrategia):
 
 @pytest.mark.parametrize("semilla", SEMILLAS)
 def test_aproximada_nunca_miente(semilla):
-    """Su reparto cubre todo; dice sí solo si los lados cuadran; su sí es un sí real."""
+    """Comprueba que el reparto cubra la instancia y que los síes coincidan con el oráculo."""
     for instancia in BORDES + lote(semilla):
         valor, solucion = APROXIMADA.resolver(instancia)
         assert type(valor) is bool

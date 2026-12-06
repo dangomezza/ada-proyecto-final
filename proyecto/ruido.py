@@ -63,7 +63,7 @@ def _vacia(_instancia):
 
 
 def costo_del_timer(veces=TIMER_VACIOS):
-    """Tiempos (ms) de medir_llamado sobre una función que no hace nada."""
+    """Mide en milisegundos cuánto tarda una llamada vacía con el Timer."""
     return [medir_llamado(_vacia, ())[0] for _ in range(veces)]
 
 
@@ -160,7 +160,7 @@ COLUMNAS_ORDEN = ["n", "estrategia", "anterior", "mediciones", "mediana_ms"]
 
 
 def por_anterior(carpeta):
-    """Mediana del tiempo de cada estrategia según la que corrió justo antes en su ronda."""
+    """Agrupa la mediana de cada estrategia por la que corrió justo antes en su ronda."""
     carpeta = Path(carpeta)
     rondas = defaultdict(list)
     with (carpeta / "ruido.csv").open(newline="", encoding="utf-8") as archivo:

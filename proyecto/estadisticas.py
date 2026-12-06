@@ -39,13 +39,10 @@ COLUMNAS_ACIERTOS = ["n", "instancias", "con_particion", "la_encontro", "porcent
 
 
 def leer_tiempos(ruta):
-    """
-    Lee el CSV de medir.py. Retorna una lista de dict con n (int), tiempo_ms
-    (float) y, si la trae, semilla (int).
+    """Lee el CSV y devuelve filas con n y semilla como int, y tiempo_ms como float.
 
-    La semilla tiene que volver como entero: random.Random("123") y
-    random.Random(123) dan secuencias distintas, así que con el texto se
-    regenerarían otras instancias.
+    La conversión de semilla conserva las instancias. random.Random("123")
+    y random.Random(123) producen secuencias distintas.
     """
     with Path(ruta).open(newline="", encoding="utf-8") as archivo:
         filas = list(csv.DictReader(archivo))
@@ -145,7 +142,7 @@ def wilcoxon(diferencias):
         j = i
         while j + 1 < m and abs(d[ordenadas[j + 1]]) == abs(d[ordenadas[i]]):
             j += 1
-        promedio = (i + j) / 2 + 1          # rangos i+1 … j+1
+        promedio = (i + j) / 2 + 1
         for k in range(i, j + 1):
             rangos[ordenadas[k]] = promedio
         empatados = j - i + 1
@@ -286,7 +283,7 @@ def discrepancias(filas, exactas):
 
 
 def escribir_csv(filas, columnas, ruta):
-    """Escribe una lista de dict como CSV, con su carpeta."""
+    """Escribe las filas como CSV y crea la carpeta de destino si hace falta."""
     ruta = Path(ruta)
     ruta.parent.mkdir(parents=True, exist_ok=True)
     with ruta.open("w", newline="", encoding="utf-8") as archivo:
@@ -297,7 +294,7 @@ def escribir_csv(filas, columnas, ruta):
 
 
 def escribir_resumen(filas_resumen, ruta):
-    """Escribe el resumen como CSV."""
+    """Escribe la estadística descriptiva con las columnas de COLUMNAS_RESUMEN."""
     return escribir_csv(filas_resumen, COLUMNAS_RESUMEN, ruta)
 
 

@@ -81,7 +81,7 @@ DESCRIPCION = {"dificil": r"números de hasta $n$ bits", "facil": "números de 1
 # Un trazo por escenario: el color y el marcador siguen siendo los de la estrategia.
 TRAZOS = ["-", "--", ":", "-."]
 REFERENCIA = "#9a9a9a"   # la línea en 1: gris, para no confundirla con el trazo de un escenario
-EJEMPLOS = 3      # cuántos casos se muestran en un mensaje de error
+EJEMPLOS = 3
 CONFIANZA = 0.95
 # Los rótulos de la tabla de máquinas y de la figura: escenario (otras condiciones) o
 # repetición (las mismas condiciones, otra vez).
@@ -96,11 +96,7 @@ ROTULOS = {
 
 
 def descubrir(carpeta=ESCENARIOS):
-    """
-    Los escenarios medidos: las subcarpetas de `carpeta` con al menos una
-    <familia>/tiempos.csv. Retorna sus nombres en orden alfabético. La carpeta
-    graficas/ que escribe este módulo no cuenta, porque no tiene ese CSV.
-    """
+    """Enumera por nombre las subcarpetas con al menos un <familia>/tiempos.csv."""
     carpeta = Path(carpeta)
     if not carpeta.is_dir():
         return []
@@ -128,21 +124,12 @@ def _cuantas(k, singular, plural):
 
 
 def emparejar(oficial, escenario, quien="el escenario"):
-    """
-    Junta cada medición del escenario con la oficial de la misma instancia y estrategia.
+    """Empareja por instancia y estrategia en el orden de la medición principal.
 
-    Parámetros:
-    oficial (list[dict]): las filas de tiempos.csv de la corrida oficial (leer_tiempos).
-    escenario (list[dict]): las del escenario, en cualquier orden.
-    quien (str): cómo nombrar al escenario en los mensajes de error.
-
-    Retorna:
-    list[tuple]: (n, estrategia, t_oficial, t_escenario), una por medición, en el
-    orden de las filas oficiales.
-
-    Lanza ValueError si no son las mismas mediciones: una instancia con otro n o
-    con otra semilla, una medición que falta o sobra, o una respuesta (valor,
-    diferencia) distinta.
+    Devuelve (n, estrategia, t_oficial, t_escenario) por medición. Lanza
+    ValueError si faltan o sobran filas o si cambian el tamaño, la semilla,
+    la respuesta o la diferencia del reparto. quien identifica el escenario
+    en los mensajes de error.
     """
     a = _por_clave(oficial, "la corrida oficial")
     b = _por_clave(escenario, quien)
@@ -233,13 +220,10 @@ def intervalo_mediana(datos, confianza=CONFIANZA):
 
 
 def comparar(pares, escenario="", familia=""):
-    """
-    Resume las parejas de emparejar() por n y estrategia.
+    """Resume los tiempos emparejados por tamaño y estrategia.
 
-    Retorna:
-    list[dict]: una fila por (n, estrategia) con las columnas de COLUMNAS, por n
-    y, dentro de cada n, en el orden de tablas.ABREVIADA. El cociente solo usa
-    las parejas con t_oficial > 0.
+    Devuelve las columnas de COLUMNAS en el orden de tablas.ABREVIADA
+    dentro de cada n. Para el cociente usa solo parejas con t_oficial > 0.
     """
     grupos = defaultdict(list)
     for n, estrategia, t_oficial, t_escenario in pares:
@@ -286,7 +270,6 @@ def comparar_escenario(nombre, carpeta=ESCENARIOS, oficial=CARPETA):
     return filas
 
 
-# ---------------------------------------------------------------- tablas
 
 
 def _tex(texto):
@@ -445,7 +428,6 @@ def tabla_maquinas(corridas):
     return "\n".join(lineas)
 
 
-# ---------------------------------------------------------------- figura
 
 
 def _marcas_cociente(bajo, alto):
@@ -502,7 +484,7 @@ def graficar(filas, carpeta, rotulos=ROTULOS[False]):
                          zorder=3)
         eje.set_yscale("log")
         eje.set_ylim(bajo, alto)
-        if tamanos[-1] / max(tamanos[0], 1) > 8:      # como en graficas.graficar_medianas
+        if tamanos[-1] / max(tamanos[0], 1) > 8:
             eje.set_xscale("log")
             eje.set_xlabel("n (escala log)")
             eje.set_xlim(tamanos[0] / 1.2, tamanos[-1] * 1.2)
@@ -536,7 +518,6 @@ def graficar(filas, carpeta, rotulos=ROTULOS[False]):
     return graficas._guardar(figura, carpeta / "escenarios")[0]
 
 
-# ---------------------------------------------------------------- todo junto
 
 
 def main(argv=None):

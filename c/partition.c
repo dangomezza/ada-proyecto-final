@@ -1,10 +1,10 @@
 /*
- * Las cuatro estrategias del proyecto, en C, con los mismos pasos que en Python.
- * Las compila y las corre proyecto/lenguaje_c.py.
+ * Las cuatro estrategias en C, con el mismo recorrido que en Python.
+ * proyecto/lenguaje_c.py compila y llama al programa.
  *
- * Una línea por caso. Entrada: estrategia n a1 ... an
- *                     Salida:  tiempo_ms valor repeticiones
- * El reloj es el de macOS que usa time.perf_counter en Python.
+ * Por instancia se lee: estrategia n a1 ... an
+ * Se escribe: tiempo_ms valor repeticiones
+ * Usa el mismo reloj de macOS que time.perf_counter.
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -114,7 +114,7 @@ static int backtracking(void) {
     return 1;
 }
 
-/* Montículo de máximos por valor; ante empates sale la posición menor, como en Python. */
+/* El montículo extrae el mayor valor. En empate, sale la posición menor. */
 static int64_t clave[MAXIMO_N];
 static int monticulo[MAXIMO_N], en_monticulo, par_i[MAXIMO_N], par_j[MAXIMO_N], lado[MAXIMO_N];
 
@@ -161,7 +161,7 @@ static int karmarkar_karp(void) {
         subir(en_monticulo - 1);
     }
     int64_t diferencia = clave[monticulo[0]];
-    /* Se deshacen las diferencias de la última a la primera. */
+    /* Al recorrer las parejas al revés, el lado de i ya se conoce. */
     for (int i = 0; i < n; i++) lado[i] = 0;
     for (int k = pares - 1; k >= 0; k--) lado[par_j[k]] = 1 - lado[par_i[k]];
     en_lado = 0;

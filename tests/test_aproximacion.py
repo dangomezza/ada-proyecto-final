@@ -1,7 +1,4 @@
-"""
-Pruebas del error relativo de la aproximada y del oráculo exacto
-(proyecto/aproximacion.py). No miden tiempos.
-"""
+"""Pruebas del error relativo y del oráculo exacto de proyecto.aproximacion."""
 
 import csv
 import itertools
@@ -18,7 +15,7 @@ from proyecto.medir import diferencia_de, generador_con_maximo
 
 
 def por_fuerza_bruta(instancia):
-    """La menor |S1 - S2| probando los 2^n repartos: el oráculo del oráculo."""
+    """Calcula la menor |S1 - S2| entre los 2^n repartos para verificar el oráculo."""
     total = sum(instancia)
     return min(abs(total - 2 * sum(lado)) for k in range(len(instancia) + 1)
                for lado in itertools.combinations(instancia, k))
@@ -88,20 +85,17 @@ def test_las_aproximadas_nunca_superan_al_oraculo():
             assert d >= optima and error_relativo(sum(instancia), d, optima) >= 0
 
 
-# ----------------------------------------------------------- la tubería entera
 
 EXACTAS = ["exacta A", "exacta B"]
 APROX = "aprox de juguete"
 
 
 def escribir_familia(carpeta, desacuerdo=None):
-    """
-    Un tiempos.csv y su tiempos.json de juguete, con semillas enteras.
+    """Escribe una familia sintética con tiempos.csv y tiempos.json.
 
-    Las exactas responden lo correcto (desde la fuerza bruta) salvo en la
-    instancia `desacuerdo`, donde «exacta B» dice lo contrario. La aproximada
-    pone el primer número en un lado y el resto en el otro. La columna extra
-    «orden» y las filas desordenadas prueban que no se depende de su posición.
+    Usa fuerza bruta para las respuestas exactas salvo en la instancia
+    desacuerdo. La aproximada separa el primer número del resto.
+    Incluye la columna «orden» y filas en otro orden para probar la lectura.
     """
     generador = generador_con_maximo("50")
     filas = []
@@ -183,7 +177,7 @@ def test_corroboracion_detecta_un_desacuerdo_plantado(tmp_path):
 
 
 def test_semilla_como_texto_se_detecta(tmp_path):
-    """Si la instancia regenerada no es la medida, la paridad o el rango lo delatan."""
+    """Detecta una instancia mal regenerada por la paridad o el rango del reparto."""
     escribir_familia(tmp_path)
     filas, maximo, exactas = aproximacion.leer_carpeta(tmp_path)
     assert all(isinstance(f["semilla"], int) for f in filas)

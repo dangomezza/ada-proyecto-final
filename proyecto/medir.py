@@ -62,24 +62,17 @@ COLUMNAS = ["instancia", "n", "semilla", "estrategia", "tiempo_ms", "valor", "di
 
 
 def medir_llamado(funcion, instancia, repeticiones=1):
-    """
-    Mide cuánto tarda funcion(instancia), con el Timer en su forma start/stop.
+    """Mide funcion(instancia) con start y stop del Timer.
 
-    Parámetros:
-    funcion (callable): la estrategia.
-    instancia: la instancia que recibe.
-    repeticiones (int): cuántas veces se corre; se guarda la más rápida.
-
-    Retorna:
-    tuple: (tiempo_ms, resultado) con el menor tiempo en milisegundos y el
-    resultado del llamado.
+    Si hay más de una repetición, devuelve el tiempo mínimo en milisegundos
+    y el resultado de esa llamada.
     """
     mejor = None
     resultado = None
     gc_estaba_activo = gc.isenabled()
     try:
         for _ in range(repeticiones):
-            reloj = Timer(logger=None)       # sin nombre: no acumula en Timer.timers
+            reloj = Timer(logger=None)       # Un Timer sin nombre evita acumular los tiempos en Timer.timers.
             gc.disable()
             reloj.start()
             resultado = funcion(instancia)
@@ -95,11 +88,10 @@ def medir_llamado(funcion, instancia, repeticiones=1):
 
 
 def diferencia_de(instancia, solucion):
-    """
-    |suma del primer lado - suma del segundo| de la partición que se devolvió,
-    o None si la estrategia no devolvió partición. Sirve para ver qué tan cerca
-    quedó Karmarkar-Karp cuando falla. Si la instancia no es una tupla de números
-    (las pruebas de la tubería usan un problema de juguete), también None.
+    """Devuelve |suma del primer lado - suma del segundo| del reparto.
+
+    Devuelve None si falta el reparto o si la instancia no es una tupla
+    de números. Permite medir el error de Karmarkar-Karp cuando responde no.
     """
     if solucion is None:
         return None
@@ -177,38 +169,18 @@ COMO_FIJO = ("instancias en el orden del lote (tamaños crecientes); dentro de c
 
 def medir(estrategias, lote, salida, repeticiones=1, parametros=None, avisar=print,
           semilla_orden=None):
-    """
-    Corre todas las estrategias sobre todas las instancias y escribe el CSV.
+    """Mide las estrategias sobre un lote de (id, n, semilla, instancia) y devuelve la ruta del CSV.
 
-    Parámetros:
-    estrategias (list[Estrategia]): las del registro (proyecto/estrategias).
-    lote (iterable): tuplas (id, n, semilla, instancia), como las de generar_lote.
-    salida (str | Path): ruta del CSV. Se crea su carpeta si no existe.
-    repeticiones (int): corridas por medición (ver medir_llamado).
-    parametros (dict): lo que se quiera dejar en el .json de metadatos.
-    avisar (callable): a dónde van los mensajes de progreso.
-    semilla_orden (int | None): si es un entero, el orden de medición se
-        baraja con random.Random(semilla_orden), un generador aparte del de
-        las instancias: primero el orden de las instancias de todo el lote
-        (así los tamaños quedan intercalados) y luego, instancia por
-        instancia, el orden de sus estrategias, que siguen corriendo una tras
-        otra sobre la misma instancia. Con None se mide en el orden del lote
-        y del registro.
+    semilla_orden baraja el lote y, en cada instancia, el orden de las
+    estrategias. Con None usa el orden del lote y del registro. Cada
+    instancia conserva sus llamadas consecutivas. La columna «orden»
+    guarda la posición de cada llamada (0, 1, 2…).
 
-    Retorna:
-    Path: la ruta del CSV escrito.
-
-    El CSV queda siempre en el orden del lote y, dentro de cada instancia, en
-    el del registro, aunque se haya medido en otro: así los programas que lo
-    leen (estadísticas, gráficas, tablas, C) ven las filas como siempre. La
-    columna «orden» (0, 1, 2…) es la posición de cada llamado en la secuencia
-    real de medición; los llamados de una misma instancia tienen posiciones
-    consecutivas. Mientras se mide, el CSV se va escribiendo en el orden de
-    medición (para no perder lo medido si algo falla) y al final se reescribe.
-
-    Una estrategia que lanza NotImplementedError se quita del experimento y se
-    avisa (ese llamado no recibe posición); una con n_max no se corre en
-    instancias más grandes que ese tope.
+    Durante la medición, el CSV guarda las filas en orden de ejecución
+    para conservar resultados parciales. Al terminar, las ordena por lote
+    y estrategia. parametros se guarda en los metadatos y avisar recibe
+    el progreso. Omite las instancias sobre n_max y retira del experimento
+    las estrategias que lancen NotImplementedError.
     """
     salida = Path(salida)
     salida.parent.mkdir(parents=True, exist_ok=True)
@@ -218,9 +190,8 @@ def medir(estrategias, lote, salida, repeticiones=1, parametros=None, avisar=pri
     omitidas = {}
     inicio = datetime.now()
 
-    # Con orden aleatorio hace falta el lote entero en memoria para barajarlo
-    # (unas decenas de miles de tuplas pequeñas: unos pocos MB).
-    lote = list(enumerate(lote))           # (posición en el lote, (id, n, semilla, instancia))
+    # Barajar el lote requiere guardar sus instancias en memoria.
+    lote = list(enumerate(lote))
     rng = None
     if semilla_orden is not None:
         rng = random.Random(semilla_orden)
@@ -230,13 +201,12 @@ def medir(estrategias, lote, salida, repeticiones=1, parametros=None, avisar=pri
     como = f"aleatorio (semilla {semilla_orden})" if rng is not None else "del lote"
     avisar(f"{datetime.now():%H:%M:%S}  {total} instancias, orden {como}")
 
-    filas = []                             # (posición en el lote, posición en el registro, fila)
+    filas = []
     with salida.open("w", newline="", encoding="utf-8") as archivo:
         escritor = csv.writer(archivo)
         escritor.writerow(COLUMNAS)
         for hechas, (lugar, (ident, n, semilla, instancia)) in enumerate(lote, start=1):
-            # El orden se sortea entre todas las que corren con este n, aunque
-            # alguna se haya omitido: así el sorteo no depende de las omisiones.
+            # Se incluyen las estrategias omitidas para mantener reproducible el sorteo.
             candidatas = [e for e in estrategias if e.n_max is None or n <= e.n_max]
             if rng is not None:
                 candidatas = rng.sample(candidatas, len(candidatas))
@@ -299,14 +269,7 @@ def medir(estrategias, lote, salida, repeticiones=1, parametros=None, avisar=pri
 
 
 def con_topes(estrategias, topes):
-    """
-    Copia de las estrategias con otros n_max.
-
-    Parámetros:
-    estrategias (list[Estrategia]): las del registro.
-    topes (dict[str, int | None]): nombre -> nuevo n_max. Las que no aparecen
-                                    quedan como estaban.
-    """
+    """Copia las estrategias con los n_max indicados en topes. Las demás conservan su tope."""
     desconocidas = set(topes) - {e.nombre for e in estrategias}
     if desconocidas:
         raise ValueError(f"estrategias desconocidas en los topes: {sorted(desconocidas)}")

@@ -65,18 +65,16 @@ ORDEN = ["fuerza bruta", "programación dinámica", "backtracking", "Karmarkar-K
 ABREVIADA = {"fuerza bruta": "FB", "programación dinámica": "PD",
              "backtracking": "BT", "Karmarkar-Karp": "KK"}
 MEDIO = graficas.ANCHO / 2 - 0.05     # media página: dos figuras lado a lado
-ACENTO = "#e34948"                    # lo que no es una estrategia: colas del valor p, etc.
+ACENTO = "#e34948"                    # Color de referencia para marcas ajenas a una estrategia.
 GRIS = "#8c8c8c"
 NOMBRE_FAMILIA = {"dificil": "difícil (de 1 a $2^n$)", "facil": "fácil (de 1 a 1000)"}
 
-# Los casos didácticos (la familia difícil salvo la distribución).
-BOOTSTRAP = {"familia": "dificil", "estrategia": "fuerza bruta"}     # el primer paso: n = 6 a 8
+BOOTSTRAP = {"familia": "dificil", "estrategia": "fuerza bruta"}
 SIGNOS = [("fuerza bruta", "programación dinámica"), ("backtracking", "Karmarkar-Karp")]
 SIGNOS_N = 6
 DISTRIBUCION = {"familia": "facil", "estrategia": "backtracking", "n": 15}
 
 
-# ------------------------------------------------------------------ utilidades
 
 def _leer(ruta):
     """Las filas de un CSV como dict, o None si no existe."""
@@ -167,15 +165,13 @@ def _tiempos_por_grupo(filas):
     return tiempos
 
 
-# ------------------------------------------------------------ 1. contraste
 
 def figura_contraste(carpeta, destino=None):
-    """
-    Cuatro paneles, uno por estrategia: para cada paso de n a n', el factor medido (la
-    razón de medianas, con su IC 95 % de contraste.csv) y el que predice f(n) (raya
-    gris). Si la raya cae dentro del intervalo, lo medido coincide con lo teórico.
-    Las estrategias cuya fórmula predice más de TOPE_TEORICO en un paso no llevan la
-    raya, como en la tabla (contraste.sin_teorico).
+    """Grafica cuatro estrategias: razón medida, IC del 95 % y predicción de f(n).
+
+    Cada punto compara dos tamaños consecutivos. Omite el trazo teórico
+    cuando la fórmula predice un salto mayor que TOPE_TEORICO, igual que
+    contraste.sin_teorico en la tabla.
     """
     filas = _leer(Path(carpeta) / "contraste.csv")
     if not filas:
@@ -233,7 +229,6 @@ def figura_contraste(carpeta, destino=None):
     return graficas._guardar(figura, _destino(carpeta, destino) / "contraste")[0]
 
 
-# -------------------------------------------------------------- 2. parejas
 
 def figura_parejas(carpeta, destino=None):
     """
@@ -292,7 +287,6 @@ def figura_parejas(carpeta, destino=None):
     return graficas._guardar(figura, _destino(carpeta, destino) / "parejas")[0]
 
 
-# -------------------------------------------------------------- 3. memoria
 
 def figura_memoria(carpeta, destino=None):
     """La memoria pico contra n: mediana (línea) y máximo (punteada, hueca). Eje y log."""
@@ -334,7 +328,6 @@ def figura_memoria(carpeta, destino=None):
     return graficas._guardar(figura, _destino(carpeta, destino) / "memoria")[0]
 
 
-# ------------------------------------------------------------ 4. lenguajes
 
 def figura_lenguajes(carpeta, destino=None):
     """La mediana del tiempo en Python (continua) y en C (discontinua, hueca), por estrategia."""
@@ -362,7 +355,6 @@ def figura_lenguajes(carpeta, destino=None):
     return graficas._guardar(figura, _destino(carpeta, destino) / "lenguajes")[0]
 
 
-# ------------------------------------------------------------- 5. aciertos
 
 def figura_aciertos(raiz, destino=None):
     """
@@ -413,7 +405,6 @@ def figura_aciertos(raiz, destino=None):
     return graficas._guardar(figura, _destino(raiz / "dificil", destino) / "aciertos")[0]
 
 
-# ---------------------------------------------------------------- 6. ruido
 
 def figura_ruido(raiz, destino=None):
     """
@@ -465,17 +456,13 @@ def figura_ruido(raiz, destino=None):
     return graficas._guardar(figura, _destino(raiz / "dificil", destino) / "ruido")[0]
 
 
-# ------------------------------------------------------------ 7. bootstrap
 
 def razones_bootstrap(filas, estrategia, remuestreos=modulo_contraste.REMUESTREOS):
-    """
-    Las razones bootstrap del PRIMER paso de tamaño de `estrategia`, exactamente como
-    las genera contraste.contrastar: un solo random.Random(SEMILLA) que recorre las
-    estrategias en ORDEN y sus pasos de menor a mayor. Para no depender de que la
-    estrategia sea la primera, se consumen antes los remuestreos de las que van delante.
+    """Reproduce las razones bootstrap del primer paso de una estrategia.
 
-    Retorna (de_n, a_n, razón observada, razones ordenadas, ic_bajo, ic_alto); el
-    intervalo es el que da contraste.intervalo_razon (los mismos índices).
+    Usa random.Random(SEMILLA) y consume los remuestreos de las estrategias
+    anteriores en ORDEN para coincidir con contraste.contrastar.
+    Devuelve (de_n, a_n, razón observada, razones ordenadas, ic_bajo, ic_alto).
     """
     tiempos = _tiempos_por_grupo(filas)
     rng = random.Random(modulo_contraste.SEMILLA)
@@ -527,7 +514,6 @@ def figura_bootstrap(carpeta, destino=None, estrategia=BOOTSTRAP["estrategia"]):
     return graficas._guardar(figura, _destino(carpeta, destino) / "bootstrap")[0]
 
 
-# --------------------------------------------------------------- 8. signos
 
 def conteo_signos(filas, a, b, n):
     """(veces que A fue más lenta, veces que B fue más lenta, empates, valor p) en ese n."""
@@ -611,7 +597,6 @@ def figura_signos(carpeta, destino=None, casos=SIGNOS, n=SIGNOS_N):
     return graficas._guardar(figura, _destino(carpeta, destino) / "signos")[0]
 
 
-# --------------------------------------------------------- 9. distribucion
 
 def figura_distribucion(carpeta, destino=None, estrategia=DISTRIBUCION["estrategia"],
                         n=DISTRIBUCION["n"]):
@@ -656,16 +641,12 @@ def figura_distribucion(carpeta, destino=None, estrategia=DISTRIBUCION["estrateg
     return graficas._guardar(figura, _destino(carpeta, destino) / "distribucion")[0]
 
 
-# --------------------------------------------------------------- 10. sumas
 
 MAXIMO = {"dificil": lambda n: 2 ** n, "facil": lambda n: 1000}
 
 
 def sumas_por_tamano(carpeta):
-    """
-    {n: [S de cada instancia]}, de la columna S de error_relativo.csv (una fila por
-    instancia: es la única estrategia aproximada).
-    """
+    """Agrupa la columna S de error_relativo.csv por n, con una fila por instancia."""
     filas = _leer(Path(carpeta) / "error_relativo.csv")
     if not filas:
         return None
@@ -711,7 +692,6 @@ def figura_sumas(raiz, destino=None):
         _eje_n(eje, ns)
         eje.tick_params(axis="x", labelsize=7)
         eje.set_title(f"familia {NOMBRE_FAMILIA[familia]}", loc="left", fontsize=8.5)
-        # Lo que eso le cuesta a la programación dinámica, en el mayor n que corrió.
         n_pd = 16 if familia == "dificil" else ns[-1]
         if n_pd in por_n:
             casillas = statistics.median(n_pd * (s // 2 + 1) for s in por_n[n_pd])
@@ -740,7 +720,6 @@ def recursos_potencia(valor, _posicion=None):
     return {0: "1", 1: "10"}.get(k, f"$10^{{{k}}}$")
 
 
-# ----------------------------------------------------------------- todo junto
 
 POR_FAMILIA = [figura_contraste, figura_parejas, figura_memoria]
 SOLO_EN = {"dificil": [figura_lenguajes, figura_bootstrap, figura_signos],

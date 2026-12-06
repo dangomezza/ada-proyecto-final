@@ -1,10 +1,7 @@
-"""
-Pruebas de las herramientas del experimento (generador, medidor, estadísticas,
-gráficas), independientes del problema del proyecto.
+"""Pruebas del generador, medidor, estadística y gráficas.
 
-Para no depender de él usan un problema de juguete: el máximo de una lista,
-con dos «estrategias» triviales. No es parte del proyecto; solo comprueba que
-la tubería instancias -> CSV -> resumen -> gráficas funciona de punta a punta.
+Usan dos estrategias sencillas para buscar el máximo de una lista y
+comprobar el recorrido desde las instancias hasta las gráficas.
 """
 
 import csv
@@ -95,7 +92,7 @@ def test_medir_escribe_csv_y_metadatos(tmp_path):
     assert meta["maquina"]["python"]
 
 
-# --- El orden de medición (aleatorio con semilla_orden) ----------------------
+# Orden aleatorio de medición
 
 def minimo_recorrido(lista):
     return min(lista), None
@@ -105,7 +102,7 @@ TRES = JUGUETE + [Estrategia("mínimo", minimo_recorrido, tiempo="O(n)")]
 
 
 def _medir_en_orden(tmp_path, nombre, semilla_orden):
-    """Mide un lote de juguete y retorna (filas del CSV, metadatos)."""
+    """Mide un lote sintético y devuelve las filas del CSV y sus metadatos."""
     lote = generar_lote(lista_aleatoria, [5, 15, 30], 12, semilla=8)
     ruta = medir(TRES, lote, tmp_path / nombre / "tiempos.csv", avisar=lambda _: None,
                  semilla_orden=semilla_orden)
@@ -159,7 +156,7 @@ def test_orden_aleatorio_conserva_el_emparejamiento(tmp_path):
 
 
 def test_orden_aleatorio_deja_el_csv_en_el_orden_del_lote(tmp_path):
-    """Los consumidores del CSV ven las filas como siempre: lote y registro."""
+    """Comprueba que el CSV conserve el orden del lote y del registro."""
     barajado, _ = _medir_en_orden(tmp_path, "a", 41)
     fijo, _ = _medir_en_orden(tmp_path, "b", None)
     clave = [(f["instancia"], f["n"], f["semilla"], f["estrategia"], f["valor"]) for f in barajado]
@@ -259,29 +256,29 @@ def test_graficas(csv_juguete, tmp_path):
         assert ruta.stat().st_size > 1000
 
 
-# --- El instrumento: las tres formas del Timer ------------------------------
+# Formas de usar Timer
 
 def test_timer_tres_formas():
     Timer.timers.clear()
-    t = Timer(logger=None)                       # 1. start / stop
+    t = Timer(logger=None)
     t.start()
     segundos = t.stop()
     assert segundos >= 0
 
-    with Timer(name="ctx", logger=None):         # 2. context manager
+    with Timer(name="ctx", logger=None):
         sum(range(1000))
 
-    @Timer(name="deco", logger=None)              # 3. decorador
+    @Timer(name="deco", logger=None)
     def f():
         return sum(range(1000))
     f()
     f()
-    assert set(Timer.timers) == {"ctx", "deco"}  # acumula la SUMA por nombre
+    assert set(Timer.timers) == {"ctx", "deco"}  # El cronómetro acumula los tiempos por nombre.
     assert Timer.timers["deco"] > 0
 
 
 def test_timer_decorador_falla_con_recursion():
-    """Por esto el medidor usa start/stop: el backtracking es recursivo."""
+    """Comprueba el error al iniciar un Timer que ya está en marcha."""
     reloj = Timer(name="rec", logger=None)
 
     @reloj
@@ -313,7 +310,7 @@ def test_con_topes():
         con_topes(ESTRATEGIAS, {"no existe": 3})
 
 
-# --- Estadística -----------------------------------------------------------
+# Estadística
 
 def test_wilcoxon_cuentas_a_mano():
     # Rangos 1..5; positivos los de 1, 3 y 4: W+ = 8; media 7.5; varianza 13.75.
@@ -335,7 +332,7 @@ def test_prueba_de_signos_cuentas_a_mano():
     from proyecto.estadisticas import prueba_de_signos
     # 4 positivas y 1 negativa: P(X <= 1) = 6/32, dos colas = 12/32.
     assert math.isclose(prueba_de_signos([1, 2, 3, 4, -9]), 12 / 32)
-    assert prueba_de_signos([5, -5]) == 1.0                    # 1 y 1: no dice nada
+    assert prueba_de_signos([5, -5]) == 1.0
     assert prueba_de_signos([0, 0]) == 1.0
     assert prueba_de_signos([1] * 20) == 2 / 2 ** 20
     # Pierde muchas veces por poco y gana pocas por mucho: Wilcoxon no lo ve, signos sí.

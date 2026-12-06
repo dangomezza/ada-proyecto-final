@@ -60,7 +60,6 @@ COLUMNAS_RESUMEN = ["n", "estrategia", "instancias", "minimo", "q1", "mediana", 
                     "q1_no_optimas", "mediana_no_optimas", "q3_no_optimas"]
 
 
-# ---------------------------------------------------------------- el oráculo
 
 def _sumas_de_subconjuntos(numeros):
     """Las sumas de todos los subconjuntos (sin repetir), ordenadas."""
@@ -119,25 +118,14 @@ def _por_bits(numeros, total):
 
 
 def diferencia_optima(instancia, metodo=None):
-    """
-    La menor |S1 - S2| que se puede lograr repartiendo la instancia en dos lados.
+    """Devuelve la menor |S1 - S2| de un reparto, o 0 si hay partición.
 
-    Parámetros:
-    instancia (sequence[int]): enteros no negativos.
-    metodo (str | None): «mitades» o «bits» para forzar uno (lo usan las
-                         pruebas); por defecto, el más barato de los que caben.
-
-    Retorna:
-    int: la diferencia óptima; 0 si y solo si la instancia tiene partición.
-
-    Lanza ValueError si hay un número negativo o si ningún método cabe
-    (n > N_MAX_MITADES y S/2 > BITS_MAX).
-
-    Los dos métodos son independientes de las estrategias del experimento:
-    ninguno comparte código con ellas. Cuando caben los dos, se elige por el
-    costo estimado: 2^(n/2)·n sumas contra n·S/128 palabras. En la familia
-    difícil gana el encuentro a mitad casi siempre desde n = 10; en la fácil,
-    los bits desde n = 15. Con n menor se reparten.
+    Acepta enteros no negativos. metodo puede ser «mitades» o «bits». Por
+    defecto, elige el menor costo estimado entre los métodos que caben:
+    2^(n/2)·n sumas o n·S/128 palabras. En la familia difícil suelen ganar
+    las mitades desde n = 10 y en la fácil los bits desde n = 15.
+    Lanza ValueError con números negativos o si n > N_MAX_MITADES y
+    S/2 > BITS_MAX. Ambos métodos son independientes de las estrategias.
     """
     numeros = tuple(instancia)
     if any(a < 0 for a in numeros):
@@ -175,16 +163,12 @@ def error_relativo(total, d_aprox, d_opt):
     return (d_aprox - d_opt) / (total + d_opt)
 
 
-# ------------------------------------------------------------ lectura de datos
 
 def leer_carpeta(carpeta):
-    """
-    Filas de tiempos.csv y los parámetros de tiempos.json de una familia.
+    """Devuelve (filas, maximo, exactas) de tiempos.csv y tiempos.json.
 
-    Retorna:
-    tuple: (filas, maximo, exactas) con filas como list[dict] (n y semilla
-    como int: una semilla leída como texto regenera OTRA instancia), maximo
-    tal como lo guardó tiempos.json y exactas un dict nombre -> bool.
+    Convierte n y semilla a int para regenerar las mismas instancias.
+    exactas asocia cada nombre con un booleano.
     """
     carpeta = Path(carpeta)
     datos = json.loads((carpeta / "tiempos.json").read_text(encoding="utf-8"))
@@ -218,13 +202,7 @@ def _por_instancia(filas):
 
 
 def optimos(filas, maximo):
-    """
-    Regenera cada instancia y calcula su S y su diferencia óptima.
-
-    Retorna:
-    dict: id de instancia -> (S, d_opt). Una llamada al oráculo por instancia,
-    no por estrategia.
-    """
+    """Devuelve {instancia: (S, d_opt)} consultando el oráculo una vez por instancia."""
     generador = generador_con_maximo(maximo)
     resultado = {}
     for ident, (n, semilla, _) in _por_instancia(filas).items():
@@ -233,7 +211,6 @@ def optimos(filas, maximo):
     return resultado
 
 
-# ------------------------------------------------------------- los cálculos
 
 def errores(filas, exactas, opt):
     """
@@ -339,7 +316,6 @@ def corroborar(filas, exactas, opt):
     return salida, desacuerdos
 
 
-# ------------------------------------------------------------------ la tabla
 
 def _porcentaje(x):
     """Un error relativo en porcentaje para la tabla: 0; 12,7; 0,00120; 9,3×10⁻⁵.
@@ -392,30 +368,15 @@ def tabla_error(resumen):
     return "\n".join(lineas)
 
 
-# ------------------------------------------------------------------ la figura
 
 def graficar(resumen, carpeta):
-    """
-    El error relativo según n, en dos paneles que comparten el eje x.
+    """Dibuja el error relativo por tamaño y devuelve la ruta del PDF. También escribe un PNG.
 
-    Cómo se muestran los ceros. El error vale exactamente 0 cada vez que la
-    aproximada halla el óptimo, y eso pasa en una parte grande de las
-    instancias; una escala logarítmica no puede dibujar el 0, y sin ella los
-    errores pequeños de n grande (del orden de 10⁻⁶) quedarían todos pegados
-    al eje. Por eso la distribución se parte en sus dos piezas:
-
-    - arriba, en escala log y en porcentaje, el error de las instancias en que NO halló el
-      óptimo: mediana (línea con marcador), franja de Q1 a Q3 y máximo
-      (marcador hueco con línea punteada). Si en un n halló siempre el
-      óptimo, ese n queda sin punto: la línea se corta.
-    - abajo, en escala lineal, el porcentaje de instancias en que halló el
-      óptimo (error 0).
-
-    Las dos piezas juntas son toda la distribución, sin inventarle un valor
-    al 0. Ojo: la mediana de arriba es la de las instancias no óptimas, no la
-    de todas; la de todas está en la tabla, y las dos en el CSV de resumen.
-
-    Retorna la ruta del PDF (escribe también el PNG).
+    Arriba muestra la mediana, los cuartiles y el máximo de los errores
+    positivos en escala logarítmica. Los tamaños sin errores positivos
+    interrumpen la línea. Los errores pequeños llegan al orden de 10⁻⁶.
+    Abajo muestra el porcentaje de óptimos (error 0). La tabla incluye
+    la mediana de todas las instancias y el CSV guarda las dos medianas.
     """
     from . import graficas
     import numpy as np
@@ -440,7 +401,7 @@ def graficar(resumen, carpeta):
         puntos = sorted((int(f["n"]), f) for f in resumen if f["estrategia"] == nombre)
         ns = [p[0] for p in puntos]
 
-        def columna(c, escala=100):      # el error, en porcentaje
+        def columna(c, escala=100):
             return np.array([np.nan if p[1][c] == "" else escala * float(p[1][c])
                              for p in puntos])
         maximo = columna("maximo")
@@ -473,7 +434,7 @@ def graficar(resumen, carpeta):
     abajo.grid(axis="y", which="major")
     abajo.set_axisbelow(True)
 
-    if tamanos[-1] / max(tamanos[0], 1) > 8:      # el mismo criterio que graficas.py
+    if tamanos[-1] / max(tamanos[0], 1) > 8:
         abajo.set_xscale("log")
         abajo.minorticks_off()
         abajo.set_xlabel("n (cuántos números tiene la instancia, escala log)")
@@ -506,10 +467,9 @@ def graficar(resumen, carpeta):
     return graficas._guardar(figura, carpeta / "error_relativo")[0]
 
 
-# ------------------------------------------------------------------- todo junto
 
 def analizar(carpeta, avisar=print):
-    """Calcula y escribe todo lo de una familia. Retorna la lista de desacuerdos."""
+    """Escribe los resultados de una familia y devuelve la lista de desacuerdos."""
     carpeta = Path(carpeta)
     filas, maximo, exactas = leer_carpeta(carpeta)
     inicio = time.perf_counter()

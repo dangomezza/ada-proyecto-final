@@ -56,10 +56,10 @@ ESTILO = {
     "Karmarkar-Karp": {"color": "#e27312", "marcador": "D"},
 }
 OTROS = ["#6250d6", "#e34948", "#1baf7a", "#8c8c8c"]
-TINTA = "#1e2430"          # el color del texto del informe
-TINTA_SUAVE = "#52514e"    # números de los ejes
-REJILLA = "#e1e0d9"        # líneas de la rejilla: finas, continuas, discretas
-EJE = "#c3c2b7"            # la línea de los ejes
+TINTA = "#1e2430"
+TINTA_SUAVE = "#52514e"
+REJILLA = "#e1e0d9"
+EJE = "#c3c2b7"
 FONDO = "#ffffff"
 
 plt.rcParams.update({
@@ -162,7 +162,7 @@ def _cajas(eje, datos, posiciones, color, ancho):
                          capprops={"color": color, "linewidth": 0.9},
                          boxprops={"edgecolor": color, "linewidth": 0.9})
     for caja in partes["boxes"]:
-        caja.set_facecolor(color + "40")    # el mismo color, translúcido
+        caja.set_facecolor(color + "40")
 
 
 def _leyenda_cajas(eje, estrategias, columnas=4):
@@ -237,12 +237,10 @@ def _muestras_en_pantalla(eje, xs, ys, por_tramo=24):
 
 
 def _etiquetar_finales(figura, eje, series):
-    """El nombre de cada estrategia junto al último punto de su línea, sin choques.
+    """Ubica cada nombre cerca del último punto de su línea.
 
-    Prueba posiciones alrededor del punto final (derecha, arriba a la izquierda,
-    arriba, abajo...) y se queda con la primera que no pisa otra etiqueta ni
-    ninguna línea ni marcador, y que cabe dentro del área de datos. Así la
-    etiqueta sigue pegada a su línea, sin apilarse ni alejarse de ella.
+    Prueba varias posiciones dentro del área de datos hasta encontrar una
+    que evite las etiquetas, las líneas y los marcadores.
     """
     figura.canvas.draw()
     pintor = figura.canvas.get_renderer()
@@ -269,7 +267,7 @@ def _etiquetar_finales(figura, eje, series):
                 elegido = caja
                 break
             texto.remove()
-        if elegido is None:      # sin hueco libre: a la derecha, como siempre
+        if elegido is None:      # Posición por defecto si no hay espacio entre las otras etiquetas.
             texto = eje.annotate(nombre, (xs[-1], ys[-1]), xytext=candidatos[0][0],
                                  textcoords="offset points", ha="left", va="center",
                                  fontsize=8, color=TINTA)
@@ -278,11 +276,7 @@ def _etiquetar_finales(figura, eje, series):
 
 
 def graficar_medianas(filas, carpeta, titulo=None):
-    """Mediana del tiempo contra n, con la franja Q1-Q3.
-
-    Retorna la ruta del PDF (escribe también el PNG). El título de la familia
-    no se dibuja: lo lleva el pie de figura del informe.
-    """
+    """Grafica la mediana por tamaño y la franja Q1–Q3. Guarda PDF y PNG y devuelve la ruta del PDF."""
     carpeta = Path(carpeta)
     carpeta.mkdir(parents=True, exist_ok=True)
     tabla = resumen(filas)

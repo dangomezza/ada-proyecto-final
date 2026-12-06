@@ -160,13 +160,11 @@ def contar_operaciones(nombre, instancia):
 # ---------------------------------------------------------------------------
 
 def medir_memoria(resolver, instancia):
-    """
-    Pico de memoria, en bytes, que reserva resolver(instancia).
+    """Devuelve el pico adicional de memoria durante resolver(instancia), en bytes.
 
-    Se cuenta lo reservado por encima de lo que ya existía al llamar (la
-    instancia no entra), con el recolector de basura apagado, como en la
-    medición de tiempos. tracemalloc ve toda reserva hecha por el intérprete,
-    incluidos los marcos de la recursión.
+    tracemalloc mide las reservas del intérprete, incluidos los marcos de
+    la recursión. La instancia ya estaba en memoria. El recolector queda
+    apagado durante la llamada, igual que al medir tiempos.
     """
     gc.collect()
     gc_estaba_activo = gc.isenabled()
@@ -208,11 +206,9 @@ def _semillas_medidas(carpeta):
 
 
 def trabajos(nombre_familia):
-    """
-    Lo que hay que correr en una familia: (maximo, id, n, semilla, estrategias).
+    """Genera (maximo, id, n, semilla, estrategias) para cada instancia de una familia.
 
-    Regenera el lote del experimento principal y falla si alguna semilla no
-    coincide con la de tiempos.csv: así se sabe que son las mismas instancias.
+    Comprueba las semillas del lote regenerado contra tiempos.csv.
     """
     familia = FAMILIAS[nombre_familia]
     carpeta = CARPETA / nombre_familia
@@ -413,7 +409,7 @@ def graficar_operaciones(resumen, carpeta):
 
     Retorna la ruta del PDF (escribe también el PNG) en <carpeta>/graficas/.
     """
-    from . import graficas                      # fija el estilo de matplotlib
+    from . import graficas
     import matplotlib.pyplot as plt
     from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
 
@@ -421,8 +417,8 @@ def graficar_operaciones(resumen, carpeta):
     figura, eje = plt.subplots(figsize=(graficas.ANCHO, 3.3), layout="constrained")
     series = []
     tamanos = sorted({int(f["n"]) for f in resumen})
-    # La referencia solo donde no aplasta la escala: hasta 100 veces la mayor cuenta medida
-    # (en la familia fácil, 2^100 no describe nada y dejaría las curvas en una franja).
+    # Acota la referencia a 100 veces la mayor cuenta medida para conservar la escala.
+    # En la familia fácil, 2^100 dejaría las curvas en una franja.
     mayor = max(float(f["mediana_operaciones"]) for f in resumen)
     referencia = [n for n in tamanos if 2.0 ** n - 1 <= 100 * mayor]
     eje.plot(referencia, [2.0 ** n - 1 for n in referencia], color=graficas.EJE, linewidth=1.3,

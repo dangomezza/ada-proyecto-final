@@ -1,4 +1,4 @@
-"""La versión en C responde lo mismo que Python y la comparación empareja bien."""
+"""Pruebas de equivalencia entre C y Python y del emparejamiento de tiempos."""
 
 import random
 import shutil

@@ -1,16 +1,8 @@
-"""
-Pruebas de las estrategias, en tres niveles:
+"""Pruebas de Partition con instancias diseñadas y aleatorias.
 
-1. Pruebas diseñadas: casos escogidos a mano (bordes, trampas, los ejemplos del
-   enunciado), corridos con TODAS las estrategias gracias a parametrize.
-2. Verificación cruzada: todas las exactas dan la misma respuesta en casos
-   medianos.
-3. Pruebas aleatorias: cientos de instancias pequeñas al azar; la fuerza bruta
-   da la referencia y cada estrategia se compara contra ella.
-
-Si una estrategia lanzara NotImplementedError (una nueva a medio hacer), se
-salta (skip) en vez de fallar. Las pruebas no demuestran que una implementación sea correcta, pero
-bajan mucho la probabilidad de que tenga errores.
+Las exactas se verifican entre sí en tamaños medianos. En las instancias
+aleatorias pequeñas, la fuerza bruta da la referencia. Si una estrategia
+lanza NotImplementedError, la prueba se omite.
 """
 
 import random
@@ -24,26 +16,23 @@ from proyecto.instancias import generar_lote
 
 # Casos diseñados: (nombre, instancia, respuesta correcta).
 CASOS_PRUEBA = [
-    # Los dos ejemplos del enunciado.
     ("enunciado-1-2-3-4", (1, 2, 3, 4), True),  # {1,4} y {2,3}
     ("enunciado-1-2-5", (1, 2, 5), False),      # el 5 solo ya pasa de 4
-    # Bordes de tamaño.
     ("vacia", (), True),                        # dos lados vacíos, suman 0
     ("un-numero", (7,), False),
     ("dos-iguales", (5, 5), True),
     ("dos-distintos", (2, 4), False),
-    # Suma total impar: la respuesta es no sin mirar nada más.
+    # Una suma impar descarta la partición.
     ("suma-impar", (1, 2, 4), False),
     ("suma-impar-larga", (3, 1, 4, 1, 5, 9, 2, 6), False),
-    # Suma par pero sin partición: aquí sí hay que buscar.
+    # Instancias de suma par sin partición.
     ("par-todos-pares-mitad-impar", (2, 2, 2), False),   # mitad 3, todo es par
     ("par-sin-forma", (1, 1, 4), False),                 # mitad 3: 1+1 no llega, 4 se pasa
     ("uno-mayor-que-la-mitad", (1, 2, 10, 1), False),    # mitad 7, el 10 no cabe
     ("par-dos-2-y-un-6", (2, 2, 6), False),              # mitad 5, nadie llega
-    # Trampa de interpretación: quien busque «dos subconjuntos
-    # disjuntos de igual suma» sin usar todos responde sí con {1} y {1}.
+    # Dos subconjuntos disjuntos de igual suma no bastan si quedan números sin usar.
+    # Aquí se pueden escoger {1} y {1}, pero sobra el 5.
     ("no-usar-todos", (1, 1, 5), False),
-    # Repetidos (es un multiconjunto).
     ("repetidos-cuatro-3", (3, 3, 3, 3), True),
     ("repetidos-seis-1", (1, 1, 1, 1, 1, 1), True),
     ("repetidos-tres-1", (1, 1, 1), False),
@@ -73,7 +62,7 @@ LOTES_ALEATORIOS = {
 
 
 def resolver_o_saltar(estrategia, instancia):
-    """Corre la estrategia; si aún no está implementada, salta la prueba."""
+    """Ejecuta la estrategia u omite la prueba si lanza NotImplementedError."""
     try:
         return estrategia.resolver(instancia)
     except NotImplementedError as error:
@@ -201,7 +190,6 @@ def test_kk_cota_siete_sextos():
         instancia = problema.generar_instancia(rng, rng.randint(2, 10), maximo=40, suma_par=False)
         _, solucion = kk.resolver(instancia)
         pesado_kk = max(problema.sumas(instancia, solucion))
-        # El mejor lado pesado posible, revisando todos los subconjuntos.
         total = sum(instancia)
         n = len(instancia)
         optimo = min(max(s, total - s) for s in
@@ -218,11 +206,10 @@ def test_n_grande_sin_romperse(nombre):
 
 
 def test_trampa_de_paridad_para_backtracking():
-    """
-    Todos pares y la mitad impar: la respuesta es no, pero ninguna poda lo ve.
-    El backtracking prueba casi todas las combinaciones (crece como 2^n);
-    la programación dinámica llena su tabla igual que siempre, O(n·S).
-    Aquí se comprueba con n = 3000 en la tabla y n = 16 en el backtracking.
+    """Con números pares y objetivo impar, las podas no detectan la imposibilidad.
+
+    Comprueba la respuesta con n = 3000 en programación dinámica, que llena su
+    tabla en O(n·S), y con n = 16 en backtracking, cuyo árbol crece como 2^n.
     """
     pd, bt = _estrategia("programación dinámica"), _estrategia("backtracking")
     grande = (2,) * 2999 + (4,)            # suma 6002, mitad 3001
@@ -232,7 +219,7 @@ def test_trampa_de_paridad_para_backtracking():
 
 
 def test_programacion_dinamica_numeros_grandes_pocos():
-    """La tabla depende de S, no de n: pocos números enormes también se resuelven bien."""
+    """Comprueba una instancia con pocos números grandes."""
     pd = _estrategia("programación dinámica")
     problema.verificar((100_000, 60_000, 40_000), pd.resolver((100_000, 60_000, 40_000)), True)
     problema.verificar((100_000, 60_000, 40_002), pd.resolver((100_000, 60_000, 40_002)), False)

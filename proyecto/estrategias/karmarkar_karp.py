@@ -1,18 +1,14 @@
-"""Método de diferencias de Karmarkar y Karp para Partition."""
+"""Karmarkar-Karp, el método de diferencias para Partition."""
 
 import heapq
 
 
 def resolver(instancia):
-    """Indica si el reparto hallado tiene sumas iguales.
-
-    Parámetro: instancia, tupla de enteros positivos.
-    Retorna (valor, solucion): posiciones del primer lado incluso si los lados difieren.
-    """
+    """Devuelve si los lados suman lo mismo y las posiciones del primer lado, incluso si las sumas difieren."""
     n = len(instancia)
     if n == 0:
         return True, ()
-    # heapq es de mínimos: se guarda el valor negado. Ante empates sale la posición menor.
+    # El signo negativo convierte heapq en un montículo de máximos. Los empates se resuelven por posición.
     monticulo = [(-a, i) for i, a in enumerate(instancia)]
     heapq.heapify(monticulo)
     pares = []
@@ -20,12 +16,12 @@ def resolver(instancia):
     while len(monticulo) > 1:
         mayor, i = heapq.heappop(monticulo)
         segundo, j = heapq.heappop(monticulo)
-        # j va al lado contrario de i; la diferencia sigue representada por i.
+        # j va al lado contrario de i, que representa la diferencia.
         pares.append((i, j))
         heapq.heappush(monticulo, (mayor - segundo, i))
     diferencia = -monticulo[0][0]
 
-    # Se deshacen las diferencias de la última a la primera: el lado de i ya se conoce.
+    # Al recorrer las parejas al revés, el lado de i ya se conoce.
     lado = [0] * n
     for i, j in reversed(pares):
         lado[j] = 1 - lado[i]

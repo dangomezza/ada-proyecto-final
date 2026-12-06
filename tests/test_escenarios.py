@@ -1,10 +1,7 @@
-"""
-Pruebas de proyecto.escenarios: que empareje cada medición con su pareja oficial
-aunque las filas vengan en otro orden, que se niegue a comparar si no son las
-mismas instancias o las mismas respuestas, que el cociente sea el que se
-calcula a mano y que la línea de comandos funcione con y sin escenarios.
+"""Pruebas del emparejamiento de tiempos y del cálculo de cocientes.
 
-Usan CSV de juguete escritos en tmp_path, con la forma de los de medir.py.
+Usan CSV sintéticos en tmp_path. Cubren filas desordenadas, diferencias
+entre mediciones y la línea de comandos con y sin escenarios.
 """
 
 import csv
@@ -80,21 +77,21 @@ def test_cociente_calculado_a_mano(datos):
     filas = escenarios.comparar(escenarios.emparejar(*datos), "prueba", "facil")
     assert [f["estrategia"] for f in filas] == ["backtracking", "Karmarkar-Karp"]
     bt, kk = filas
-    # Cocientes de backtracking: 2, 1, 4, 0,5 -> ordenados 0,5 1 2 4 -> mediana 1,5.
+    # Los cocientes 0,5, 1, 2 y 4 dan una mediana de 1,5.
     assert bt["mediana_cociente"] == pytest.approx(1.5)
     q1, _, q3 = statistics.quantiles([0.5, 1, 2, 4], n=4)
     assert (bt["q1_cociente"], bt["q3_cociente"]) == pytest.approx((q1, q3))
-    assert bt["porcentaje_mas_lenta"] == pytest.approx(50.0)    # 2 de 4 (la de factor 1 empata)
-    assert bt["mediana_oficial_ms"] == pytest.approx(1.5)       # 1, 1, 2, 4
-    assert bt["mediana_escenario_ms"] == pytest.approx(2.0)     # 2, 2, 4, 2
+    assert bt["porcentaje_mas_lenta"] == pytest.approx(50.0)
+    assert bt["mediana_oficial_ms"] == pytest.approx(1.5)
+    assert bt["mediana_escenario_ms"] == pytest.approx(2.0)
     assert bt["cv_escenario"] == pytest.approx(statistics.stdev([2, 2, 4, 2]) / 2.5)
     assert kk["mediana_cociente"] == pytest.approx(3.0)
     assert kk["porcentaje_mas_lenta"] == 100.0
     # Multiplicar todo por 3 no cambia la dispersión relativa.
     assert kk["cv_escenario"] == pytest.approx(kk["cv_oficial"])
-    assert kk["p_signos"] == pytest.approx(2 / 2 ** 4)          # 4 de 4 más lentas
+    assert kk["p_signos"] == pytest.approx(2 / 2 ** 4)
     assert (bt["escenario"], bt["familia"], bt["pares"]) == ("prueba", "facil", 4)
-    assert bt["diferencia_relativa"] == pytest.approx(2.0 / 1.5 - 1)  # medianas 2 y 1,5
+    assert bt["diferencia_relativa"] == pytest.approx(2.0 / 1.5 - 1)
     assert kk["diferencia_relativa"] == pytest.approx(2.0)
     # Con 4 datos no hay intervalo del 95 % (el más ancho cubre 1 - 2/16 = 87,5 %):
     # se devuelven el mínimo y el máximo.
@@ -203,7 +200,7 @@ def test_cli_de_punta_a_punta(tmp_path, capsys):
 
     tabla = (carpeta / "tabla_escenarios.tex").read_text(encoding="utf-8")
     assert r"\multicolumn{4}{c}{colab}" in tabla and "familia fácil" in tabla
-    assert "5 &  &  & 1{,}50 & 3" in tabla           # FB y PD no corrieron
+    assert "5 &  &  & 1{,}50 & 3" in tabla
     maquinas = (carpeta / "tabla_maquinas.tex").read_text(encoding="utf-8")
     assert "del informe & macOS & Apple M5 & 10" in maquinas
     assert "colab & Linux & Intel Xeon @ 2.20GHz & 2 & 12{,}7 & 3.12.12" in maquinas
@@ -239,7 +236,7 @@ def test_cli_repeticiones(tmp_path, capsys):
     assert "primera & macOS" in maquinas and "segunda & macOS" in maquinas
     intervalos = (carpeta / "tabla_intervalos_segunda.tex").read_text(encoding="utf-8")
     assert "5 &  &  & 1{,}500 [0{,}5000; 4] & 3{,}000 [3{,}000; 3{,}000]" in intervalos
-    assert not (oficial / "escenarios").exists()       # la de escenarios no se toca
+    assert not (oficial / "escenarios").exists()
 
 
 def test_duracion_legible():

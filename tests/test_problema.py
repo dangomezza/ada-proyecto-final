@@ -1,8 +1,4 @@
-"""
-Pruebas de proyecto/problema.py: el generador y, sobre todo, el verificador.
-Si el verificador dejara pasar una respuesta mala, todas las demás pruebas
-estarían aprobando sin revisar nada; por eso se prueba que rechace cada error.
-"""
+"""Pruebas del generador y de los errores que debe detectar el verificador."""
 
 import random
 
@@ -46,19 +42,19 @@ def test_verificar_acepta_lo_correcto():
     problema.verificar((1, 2, 5), (False, None), False)
     problema.verificar((), (True, ()), True)
     problema.verificar((3, 3), (True, (1,)), True)            # repetidos: cualquiera de los dos 3
-    problema.verificar((3, 3, 2, 2, 2), (False, (0, 2, 3)), None)  # la aproximada se equivocó sin mentir
+    problema.verificar((3, 3, 2, 2, 2), (False, (0, 2, 3)), None)  # Karmarkar-Karp entrega un reparto desigual en una instancia con partición.
 
 
 @pytest.mark.parametrize("instancia, resultado, esperado", [
-    ((1, 2, 3, 4), (False, None), True),        # respuesta equivocada
-    ((1, 2, 5), (True, None), False),           # respuesta equivocada
+    ((1, 2, 3, 4), (False, None), True),
+    ((1, 2, 5), (True, None), False),
     ((1, 2, 3, 4), (True, (0, 1)), True),       # dijo sí, pero 1+2 no es 3+4
     ((1, 2, 3, 4), (True, (0, 4)), True),       # posición fuera de rango
     ((1, 2, 3, 4), (True, (0, 0, 3)), None),    # posición repetida
-    ((1, 2, 3, 4), (True, None), None),         # sí sin partición y sin con qué comprobarlo
-    ((1, 2, 3, 4), (True, None), True),         # sí sin partición, aunque se conozca la respuesta
+    ((1, 2, 3, 4), (True, None), None),         # Falta el certificado de la respuesta afirmativa.
+    ((1, 2, 3, 4), (True, None), True),         # Falta el certificado aunque se conoce la respuesta.
     ((1, 2, 3, 4), (True, (3, 0)), True),       # posiciones desordenadas
-    ((1, 2, 3, 4), (False, (0, 3)), None),      # dijo no, con una partición perfecta
+    ((1, 2, 3, 4), (False, (0, 3)), None),      # El reparto tiene sumas iguales y la respuesta es no.
     ((1, 2, 3, 4), (1, (0, 3)), True),          # valor que no es bool
 ])
 def test_verificar_rechaza_lo_incorrecto(instancia, resultado, esperado):

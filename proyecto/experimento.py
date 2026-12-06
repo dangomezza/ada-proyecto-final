@@ -44,7 +44,7 @@ FAMILIAS = {
         "tamanos": [6, 8, 10, 12, 14, 16, 18, 20, 22, 24],
         "por_tamano": 1000,
         "semilla": 2026,
-        "semilla_orden": 20261204,   # baraja el orden de medición (ver medir.medir)
+        "semilla_orden": 20261204,
         "topes": {"fuerza bruta": 18, "programación dinámica": 16, "backtracking": 24},
     },
     "facil": {
@@ -60,7 +60,7 @@ FAMILIAS = {
 
 
 def correr(nombre, familia, avisar=print, carpeta=CARPETA):
-    """Mide una familia y deja su CSV en <carpeta>/<nombre>/tiempos.csv."""
+    """Mide una familia y escribe <carpeta>/<nombre>/tiempos.csv."""
     lote = generar_lote(generador_con_maximo(familia["maximo"]), familia["tamanos"],
                         familia["por_tamano"], familia["semilla"])
     parametros = {k: v for k, v in familia.items()}
@@ -71,7 +71,7 @@ def correr(nombre, familia, avisar=print, carpeta=CARPETA):
 
 
 def analizar(nombre, familia, carpeta=CARPETA):
-    """Resumen, significancia y gráficas de una familia ya medida."""
+    """Calcula los resúmenes y las figuras de una familia ya medida."""
     ruta = Path(carpeta) / nombre / "tiempos.csv"
     estadisticas.main([str(ruta)])
     graficas.main([str(ruta), "--titulo", familia["titulo"]])
@@ -100,7 +100,7 @@ def main(argv=None):
             print(f"== Familia «{nombre}»: {familia['titulo']} ==", flush=True)
             correr(nombre, familia, avisar=lambda m: print(m, flush=True), carpeta=args.carpeta)
         analizar(nombre, familia, carpeta=args.carpeta)
-    # Las figuras que juntan las dos familias (aciertos, ruido, sumas), con lo que haya.
+    # Las figuras conjuntas usan los resúmenes disponibles.
     for figura in figuras_informe.conjuntas(args.carpeta):
         print(f"Escrita {figura} (y .png)")
 

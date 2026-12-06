@@ -41,7 +41,7 @@ def compilar(carpeta):
 
 
 def ejecutar(programa, casos):
-    """Corre los casos (estrategia, números); retorna (tiempo_ms, valor, repeticiones) de cada uno."""
+    """Ejecuta las instancias en C y devuelve (tiempo_ms, valor, repeticiones) para cada una."""
     entrada = "".join(f"{NUMERO[e]} {len(a)} {' '.join(map(str, a))}\n" for e, a in casos)
     salida = subprocess.run([str(programa)], input=entrada, text=True, check=True,
                             capture_output=True).stdout
@@ -55,7 +55,7 @@ def ejecutar(programa, casos):
 
 
 def correr(nombre, avisar=print):
-    """Mide la familia en C y comprueba que cada respuesta sea la de Python."""
+    """Mide una familia en C y comprueba que las respuestas coincidan con las de Python."""
     carpeta = CARPETA / nombre
     generador = generador_con_maximo(FAMILIAS[nombre]["maximo"])
     filas = leer_tiempos(carpeta / "tiempos.csv")

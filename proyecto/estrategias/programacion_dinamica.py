@@ -1,14 +1,11 @@
-"""Tabulación de sumas alcanzables para Partition."""
+"""Programación dinámica por tabulación para Partition."""
 
 
 def resolver(instancia):
-    """Devuelve la decisión y un certificado por posiciones.
+    """Devuelve la decisión y las posiciones del primer lado en orden creciente, o None si no hay partición.
 
-    Parámetro: instancia, tupla de enteros positivos.
-    Retorna (valor, solucion): posiciones del primer lado o None.
-
-    Límite: la tabla tiene (n + 1)(S/2 + 1) casillas. Si no cabe en memoria, Python
-    lanza MemoryError, y con S/2 mayor que sys.maxsize, OverflowError: no es un «no».
+    La tabla ocupa (n + 1)(S/2 + 1) casillas. Si agota la memoria, Python
+    lanza MemoryError. Si S/2 supera sys.maxsize, lanza OverflowError.
     """
     total = sum(instancia)
     if total % 2 == 1:
@@ -31,7 +28,7 @@ def resolver(instancia):
     primer_lado = []
     s = objetivo
     for i in range(n, 0, -1):
-        # Si la fila anterior no alcanza s, esta solución tuvo que usar el número i.
+        # La solución usa este número si la fila anterior no alcanza s.
         if not alcanza[i - 1][s]:
             primer_lado.append(i - 1)
             s -= instancia[i - 1]
